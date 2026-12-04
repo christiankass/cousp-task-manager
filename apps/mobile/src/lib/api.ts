@@ -70,9 +70,40 @@ export type Task = {
 };
 
 export type Me = {
-  user: { id: string; name: string; email: string; preferred_language: "fr" | "en" };
+  user: { id: string; name: string; email: string; preferred_language: "fr" | "en"; units?: { id: string; name: string; is_primary: boolean }[] };
   institution: { id: string; name: string; code: string };
   permissions: string[];
+};
+
+export type OrganizationUnit = { id: string; name: string; parent_id?: string | null; children?: OrganizationUnit[] };
+export type Person = { id: string; name: string; email?: string };
+
+export type MissionStatus = "planned" | "in_progress" | "report_submitted" | "completed";
+
+export type Mission = {
+  id: string;
+  reference: string;
+  title: string;
+  destination: string;
+  objectives: string;
+  departure_at: string;
+  return_at: string;
+  status: MissionStatus;
+  status_label: string;
+  leader: Person | null;
+  health_event: { id: string; reference: string; title: string } | null;
+  task: { id: string; reference: string; status: TaskStatus } | null;
+  members_count: number | null;
+  report_submitted_at: string | null;
+};
+
+export type MissionLocation = { latitude: number; longitude: number; accuracy: number | null; captured_at: string | null };
+
+export type MissionDetail = Mission & {
+  report: string | null;
+  report_location: MissionLocation | null;
+  members: { id: string; user: Person | null; assignment: string | null }[];
+  can: { manage: boolean; report: boolean };
 };
 
 export type AppNotification = {
@@ -92,4 +123,27 @@ export function formatDate(iso: string | null, locale: string): string {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+/** Personnes actives de l'institution, pour attribuer une tâche (droit « consulter les utilisateurs »). */
+export async function loadPeople(locale?: string): Promise<(Person & { units?: { name: string }[] })[]> {
+  const r = await api<(Person & { units?: { name: string }[] })[]>("users?status=active&per_page=100", { locale });
+  return r.data;
+}
+
+/** "25/12/2026" → date à 17 h (heure locale), ou null si la date est invalide. */
+export function parseDayInput(text: string): Date | null {
+  const m = text.trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+  if (!m) return null;
+  const [day, month, year] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const date = new Date(year, month - 1, day, 17, 0, 0);
+  return date.getDate() === day && date.getMonth() === month - 1 ? date : null;
+}
+
+/** Fin de journée de travail (17 h) dans `days` jours. */
+export function inDays(days: number): Date {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setHours(17, 0, 0, 0);
+  return d;
 }

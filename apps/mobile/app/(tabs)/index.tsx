@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
-import { Empty, TaskRow, colors, styles } from "@/components/ui";
+import { Button, Empty, TaskRow, colors, styles } from "@/components/ui";
 import { api, type Task } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
@@ -66,6 +66,8 @@ export default function HomeScreen() {
       </View>
 
       {error && <Text style={styles.error}>{t("networkError")}</Text>}
+
+      {me?.permissions.includes("tasks.create") && <Button title={`+ ${t("newTask")}`} onPress={() => router.push("/tache/nouvelle")} />}
 
       {overview && (
         <View style={{ flexDirection: "row", gap: 10 }}>

@@ -1,5 +1,7 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
-import type { Task } from "@/lib/api";
+import { useMemo, useState } from "react";
+import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { Mission, Task } from "@/lib/api";
 import { formatDate } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
@@ -22,6 +24,13 @@ const statusColors: Record<Task["status"], string> = {
   submitted: "#7C3AED",
   validated: "#16A34A",
   rejected: "#DC2626",
+};
+
+export const missionColors: Record<Mission["status"], string> = {
+  planned: "#64748B",
+  in_progress: "#2563EB",
+  report_submitted: "#7C3AED",
+  completed: "#16A34A",
 };
 
 export function Button({
@@ -107,6 +116,94 @@ export function Empty({ text }: { text: string }) {
   return <Text style={[styles.meta, { textAlign: "center", padding: 24 }]}>{text}</Text>;
 }
 
+/** Petite pastille sélectionnable (choix rapide). */
+export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={[styles.chip, selected && { backgroundColor: colors.primary, borderColor: colors.primary }]}
+    >
+      <Text style={{ color: selected ? "#fff" : colors.text, fontWeight: "600", fontSize: 13 }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export type Option = { value: string; label: string; hint?: string };
+
+/** Champ de sélection : ouvre une liste plein écran avec recherche. */
+export function SelectField({
+  label,
+  value,
+  options,
+  onChange,
+  placeholder,
+  error,
+}: {
+  label: string;
+  value: string;
+  options: Option[];
+  onChange: (value: string) => void;
+  placeholder?: string;
+  error?: string | null;
+}) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const selected = options.find((o) => o.value === value);
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q ? options.filter((o) => `${o.label} ${o.hint ?? ""}`.toLowerCase().includes(q)) : options;
+  }, [options, query]);
+
+  return (
+    <View>
+      {label ? <Text style={styles.label}>{label}</Text> : null}
+      <Pressable accessibilityRole="button" onPress={() => setOpen(true)} style={[styles.input, styles.row, error ? { borderColor: colors.red } : null]}>
+        <Text style={{ color: selected ? colors.text : colors.muted, fontSize: 15, flexShrink: 1 }} numberOfLines={1}>
+          {selected?.label ?? placeholder ?? t("choose")}
+        </Text>
+        <Text style={{ color: colors.muted }}>▾</Text>
+      </Pressable>
+      {error ? <Text style={[styles.error, { fontSize: 12, marginTop: 4 }]}>{error}</Text> : null}
+      <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
+        <SafeAreaView style={styles.screen}>
+          <View style={[styles.row, { padding: 16, paddingBottom: 8 }]}>
+            <Text style={styles.h2}>{label || placeholder}</Text>
+            <Pressable accessibilityRole="button" onPress={() => setOpen(false)} hitSlop={12}>
+              <Text style={{ color: colors.primary, fontWeight: "600", fontSize: 15 }}>{t("cancel")}</Text>
+            </Pressable>
+          </View>
+          {options.length > 8 && (
+            <TextInput style={[styles.input, { marginHorizontal: 16 }]} placeholder={t("search")} value={query} onChangeText={setQuery} autoFocus />
+          )}
+          <FlatList
+            data={filtered}
+            keyExtractor={(o) => o.value}
+            contentContainerStyle={{ padding: 16, gap: 8 }}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={<Empty text={t("noResult")} />}
+            renderItem={({ item }) => (
+              <Pressable
+                onPress={() => {
+                  onChange(item.value);
+                  setQuery("");
+                  setOpen(false);
+                }}
+                style={[styles.card, item.value === value && { borderColor: colors.primary, borderWidth: 2 }]}
+              >
+                <Text style={{ color: colors.text, fontSize: 15 }}>{item.label}</Text>
+                {item.hint ? <Text style={styles.meta}>{item.hint}</Text> : null}
+              </Pressable>
+            )}
+          />
+        </SafeAreaView>
+      </Modal>
+    </View>
+  );
+}
+
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 16, gap: 12 },
@@ -134,4 +231,5 @@ export const styles = StyleSheet.create({
   badge: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
   badgeText: { fontSize: 12, fontWeight: "600" },
   error: { color: colors.red, fontSize: 14 },
+  chip: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
 });

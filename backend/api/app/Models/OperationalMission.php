@@ -21,6 +21,7 @@ class OperationalMission extends Model
     protected $fillable = [
         'institution_id', 'health_event_id', 'task_id', 'reference', 'title', 'destination', 'objectives',
         'departure_at', 'return_at', 'mission_leader_id', 'report', 'report_submitted_at', 'created_by',
+        'report_latitude', 'report_longitude', 'report_location_accuracy', 'report_location_captured_at',
     ];
 
     protected function casts(): array
@@ -29,6 +30,10 @@ class OperationalMission extends Model
             'departure_at' => 'datetime',
             'return_at' => 'datetime',
             'report_submitted_at' => 'datetime',
+            'report_location_captured_at' => 'datetime',
+            'report_latitude' => 'float',
+            'report_longitude' => 'float',
+            'report_location_accuracy' => 'integer',
         ];
     }
 
