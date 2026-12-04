@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, api, type OrganizationUnit, type Task, type User } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useMe } from "@/components/MeProvider";
+import { useTA } from "@/lib/taskActionsI18n";
 
 function flatten(units: OrganizationUnit[], depth = 0): { unit: OrganizationUnit; depth: number }[] {
   return units.flatMap((u) => [{ unit: u, depth }, ...flatten(u.children ?? [], depth + 1)]);
@@ -13,7 +15,13 @@ function flatten(units: OrganizationUnit[], depth = 0): { unit: OrganizationUnit
 const toIso = (local: string) => (local ? new Date(local).toISOString() : undefined);
 
 export default function NewTaskPage() {
+  // ?parent=<id> : création d'une sous-tâche depuis la fiche de la tâche principale.
+  // (Lu côté navigateur : la page est pré-rendue de façon statique.)
+  const [parentId, setParentId] = useState<string | null>(null);
+  useEffect(() => setParentId(new URLSearchParams(window.location.search).get("parent")), []);
   const { t, tx } = useI18n();
+  const ta = useTA();
+  const [parent, setParent] = useState<Task | null>(null);
   const me = useMe();
   const router = useRouter();
   const [units, setUnits] = useState<{ unit: OrganizationUnit; depth: number }[]>([]);
@@ -40,6 +48,15 @@ export default function NewTaskPage() {
       .catch(() => setUsers([me.user]));
   }, [me.user]);
 
+  useEffect(() => {
+    if (!parentId) return;
+    api<Task>(`tasks/${parentId}`).then((r) => {
+      setParent(r.data);
+      // Par défaut, la sous-tâche reste dans la même structure que la tâche principale.
+      if (r.data.organization_unit) setForm((f) => ({ ...f, organization_unit_id: r.data.organization_unit!.id }));
+    });
+  }, [parentId]);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErrors({});
@@ -49,6 +66,7 @@ export default function NewTaskPage() {
         method: "POST",
         body: JSON.stringify({
           ...form,
+          parent_task_id: parentId || undefined,
           start_at: toIso(form.start_at),
           due_at: toIso(form.due_at),
           assignees: [
@@ -74,7 +92,16 @@ export default function NewTaskPage() {
 
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-4">
-      <h1 className="text-2xl font-bold">{t("newTask")}</h1>
+      <h1 className="text-2xl font-bold">{parentId ? ta("addSubtask") : t("newTask")}</h1>
+      {parent && (
+        <p className="text-sm text-slate-600">
+          {ta("parentTask")} :{" "}
+          <Link href={`/taches/${parent.id}`} className="text-[var(--brand)] hover:underline">
+            {parent.reference} · {parent.title}
+          </Link>
+        </p>
+      )}
+      {err("parent_task_id")}
       {message && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{message}</p>}
       <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
         <label className="block text-sm">

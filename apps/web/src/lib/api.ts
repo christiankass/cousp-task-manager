@@ -17,7 +17,8 @@ export class ApiError extends Error {
 export async function api<T>(path: string, init: RequestInit = {}): Promise<ApiResult<T>> {
   const response = await fetch(`/api/proxy/${path.replace(/^\//, "")}`, {
     ...init,
-    headers: { "Content-Type": "application/json", ...(init.headers ?? {}) },
+    // Pour un envoi de fichier (FormData), le navigateur fixe lui-même l'en-tête multipart.
+    headers: init.body instanceof FormData ? { ...(init.headers ?? {}) } : { "Content-Type": "application/json", ...(init.headers ?? {}) },
   });
   if (response.status === 401 && typeof window !== "undefined") {
     window.location.href = "/login";
@@ -74,6 +75,8 @@ export type Task = {
   expected_result: string | null;
   task_type: "administrative" | "operational";
   priority: "low" | "normal" | "high" | "critical";
+  category?: string | null;
+  estimated_hours?: number | string | null;
   status: TaskStatus;
   approval_status: string;
   is_overdue: boolean;
@@ -89,7 +92,16 @@ export type Task = {
   health_event?: { id: string; reference: string; title: string } | null;
   recommendation?: { id: string; reference: string; meeting_id: string } | null;
   mission?: { id: string; reference: string } | null;
-  can?: { update: boolean; execute: boolean; submit: boolean; decide: boolean; delete: boolean };
+  can?: {
+    update: boolean;
+    execute: boolean;
+    submit: boolean;
+    decide: boolean;
+    delete: boolean;
+    delegate?: boolean;
+    attach?: boolean;
+    create_subtask?: boolean;
+  };
 };
 
 export type Dashboard = {

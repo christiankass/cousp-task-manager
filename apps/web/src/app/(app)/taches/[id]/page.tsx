@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 import { OverdueBadge, PriorityLabel, StatusBadge } from "@/components/TaskBadges";
+import { AttachmentsSection, CollaboratorList, TaskManagePanel } from "@/components/TaskActions";
 import { ApiError, api, formatDate, type Task } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { useTA } from "@/lib/taskActionsI18n";
 
 type Comment = { id: string; content: string; author: { name: string }; created_at: string };
 type HistoryItem = { id: string; event: string; new_status: string | null; by: { name: string } | null; reason: string | null; changed_at: string };
@@ -26,6 +28,7 @@ type Workflow = {
 export default function TaskDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { t, tx, locale } = useI18n();
+  const ta = useTA();
   const [task, setTask] = useState<Task | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [history, setHistory] = useState<HistoryItem[]>([]);
@@ -43,25 +46,26 @@ export default function TaskDetailPage({ params }: { params: Promise<{ id: strin
 
   useEffect(load, [load]);
 
-  async function act(path: string, method: string, body: object = {}) {
+  async function act(path: string, method: string, body: object = {}): Promise<boolean> {
     setFeedback(null);
     try {
-      const r = await api(`tasks/${id}/${path}`, { method, body: JSON.stringify(body) });
+      const r = await api(`tasks/${id}${path ? `/${path}` : ""}`, { method, body: method === "DELETE" ? undefined : JSON.stringify(body) });
       setFeedback({ ok: true, text: r.message ?? t("actionDone") });
       setNote("");
       load();
+      return true;
     } catch (err) {
       if (err instanceof ApiError) {
-        const details = err.body.errors ? Object.values(err.body.errors).flat().join(" ") : "";
-        setFeedback({ ok: false, text: `${err.body.message} ${details}`.trim() });
+        const details = err.body?.errors ? Object.values(err.body.errors).flat().join(" ") : "";
+        setFeedback({ ok: false, text: `${err.body?.message ?? ""} ${details}`.trim() });
       }
+      return false;
     }
   }
 
   if (!task) return <p className="text-slate-500">{t("loading")}</p>;
 
   const responsible = task.assignees?.find((a) => a.role === "responsible");
-  const collaborators = task.assignees?.filter((a) => a.role === "collaborator") ?? [];
   const current = workflows.find((w) => w.status === "pending");
 
   return (
@@ -77,6 +81,11 @@ export default function TaskDetailPage({ params }: { params: Promise<{ id: strin
           <PriorityLabel priority={task.priority} />
         </div>
         <h1 className="mt-1 text-2xl font-bold">{task.title}</h1>
+        {task.parent_task_id && (
+          <Link href={`/taches/${task.parent_task_id}`} className="text-sm text-[var(--brand)] hover:underline">
+            ↑ {ta("subtaskOf")}
+          </Link>
+        )}
       </div>
 
       {feedback && (
@@ -127,6 +136,8 @@ export default function TaskDetailPage({ params }: { params: Promise<{ id: strin
         </div>
       )}
 
+      <TaskManagePanel task={task} act={act} />
+
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
           <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 text-sm">
@@ -162,6 +173,8 @@ export default function TaskDetailPage({ params }: { params: Promise<{ id: strin
               </div>
             )}
           </section>
+
+          <AttachmentsSection taskId={id} canAttach={!!task.can?.attach} onChange={load} />
 
           <section className="rounded-xl border border-slate-200 bg-white p-5">
             <h2 className="mb-3 font-semibold">{t("comments")}</h2>
@@ -202,7 +215,7 @@ export default function TaskDetailPage({ params }: { params: Promise<{ id: strin
             <Row label={t("unit")} value={task.organization_unit?.name} />
             <Row label={t("type")} value={tx(`t_${task.task_type}`)} />
             <Row label={t("responsible")} value={responsible?.name} />
-            {collaborators.length > 0 && <Row label={t("collaborators")} value={collaborators.map((c) => c.name).join(", ")} />}
+            <CollaboratorList task={task} act={act} />
             <Row label={t("startAt")} value={formatDate(task.start_at, locale)} />
             <Row label={t("dueAt")} value={formatDate(task.due_at, locale)} danger={task.is_overdue} />
             <Row label={t("createdBy")} value={task.created_by?.name} />
