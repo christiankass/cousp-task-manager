@@ -11,6 +11,7 @@ use App\Models\LoginHistory;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Security\TwoFactorService;
+use App\Services\Settings\InstitutionSettings;
 use App\Support\ApiResponse;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
@@ -173,7 +174,7 @@ class AuthController extends Controller
             'security' => [
                 'mfa_enabled' => $user->hasTwoFactor(),
                 'mfa_recommended' => ! $user->hasTwoFactor() && $user->isPrivileged(),
-                'mfa_enforced' => ! $user->hasTwoFactor() && $user->isPrivileged() && (bool) config('cousp.mfa_enforce_privileged'),
+                'mfa_enforced' => ! $user->hasTwoFactor() && $user->isPrivileged() && (bool) app(InstitutionSettings::class)->get('mfa_enforce_privileged'),
             ],
         ]);
     }

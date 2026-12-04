@@ -24,6 +24,7 @@ documentation/     Cahier des charges et conception
 | 2 | Application mobile (Expo) : mes tâches, validation, photos, notifications push | ✅ |
 | 3 | Réunions et recommandations converties en tâches, urgences sanitaires (actions, sitreps, clôture), missions de terrain | ✅ |
 | 4 | Rapports PDF/Excel, calendrier, Kanban, tâches récurrentes, connexion en deux étapes, mise en production | en revue |
+| — | Menus Documents (espace documentaire), Audit et sécurité (journal, connexions, synthèse), Paramètres de l'institution | en revue |
 
 ## Démarrage en local
 

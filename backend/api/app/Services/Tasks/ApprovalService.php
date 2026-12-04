@@ -11,6 +11,7 @@ use App\Models\OrganizationUnit;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\UserRole;
+use App\Services\AuditLogger;
 use App\Services\Notifier;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,7 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
  */
 class ApprovalService
 {
-    public function __construct(private TaskHistory $history, private Notifier $notifier) {}
+    public function __construct(private TaskHistory $history, private Notifier $notifier, private AuditLogger $audit) {}
 
     /** Choisit le circuit applicable : celui de la tâche, sinon le plus spécifique. */
     public function templateFor(Task $task): ?ApprovalTemplate
@@ -97,6 +98,7 @@ class ApprovalService
             ])->save();
 
             $this->history->record($task, 'submitted', $previous, $task->status, $submitter, $comment, ['workflow_id' => $workflow->id]);
+            $this->audit->log('task.submitted', $task, [], ['reference' => $task->reference], actor: $submitter);
 
             return $workflow;
         });
@@ -122,6 +124,7 @@ class ApprovalService
                 $workflow->update(['current_step' => $next->step_order]);
                 $next->update(['status' => 'pending']);
                 $this->history->record($task, 'approval_step_approved', null, null, $user, $comments, ['step' => $step->step_order]);
+                $this->audit->log('task.approved', $task, [], ['reference' => $task->reference, 'step' => $step->step_order, 'final' => false], actor: $user);
 
                 return false;
             }
@@ -135,6 +138,7 @@ class ApprovalService
                 'validated_at' => now(),
             ])->save();
             $this->history->record($task, 'validated', $previous, $task->status, $user, $comments, ['step' => $step->step_order]);
+            $this->audit->log('task.approved', $task, [], ['reference' => $task->reference, 'step' => $step->step_order, 'final' => true], actor: $user);
 
             return true;
         });
@@ -168,6 +172,7 @@ class ApprovalService
                 'completed_at' => null,
             ])->save();
             $this->history->record($task, 'rejected', $previous, $task->status, $user, $comments, ['step' => $step->step_order]);
+            $this->audit->log('task.rejected', $task, [], ['reference' => $task->reference, 'step' => $step->step_order, 'comments' => $comments], actor: $user);
         });
 
         $this->notifier->task('task_rejected', $task, [$task->responsibleId()], $user, ['comments' => $comments]);

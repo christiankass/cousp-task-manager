@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\TaskAttachment;
 use App\Services\AuditLogger;
+use App\Services\Settings\InstitutionSettings;
 use App\Services\Tasks\TaskHistory;
 use App\Support\ApiResponse;
 use App\Support\Tenancy\TenantContext;
@@ -36,7 +37,7 @@ class TaskAttachmentController extends Controller
         abort_unless($task->isAssignee($user) || $task->created_by === $user->id, 403, __('messages.forbidden'));
 
         $request->validate([
-            'file' => ['required', 'file', 'max:'.config('cousp.attachments.max_kb'), 'mimes:'.implode(',', config('cousp.attachments.mimes'))],
+            'file' => ['required', 'file', 'max:'.(app(InstitutionSettings::class)->get('attachments_max_mb') * 1024), 'mimes:'.implode(',', config('cousp.attachments.mimes'))],
         ]);
 
         $file = $request->file('file');

@@ -20,10 +20,10 @@ const MENU: { key: MessageKey; href?: string; permissions?: string[] }[] = [
   { key: "emergencies", href: "/urgences" },
   { key: "missions", href: "/missions" },
   { key: "notifications", href: "/notifications" },
-  { key: "documents" },
+  { key: "documents", href: "/documents" },
   { key: "reports", href: "/rapports", permissions: ["reports.view", "reports.export"] },
-  { key: "audit" },
-  { key: "settings" },
+  { key: "audit", href: "/audit", permissions: ["audit.view"] },
+  { key: "settings", href: "/parametres", permissions: ["settings.manage"] },
   { key: "security", href: "/securite" },
 ];
 
