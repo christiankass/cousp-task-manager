@@ -9,6 +9,7 @@ use App\Models\OrganizationUnit;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserRole;
+use App\Notifications\InvitationEmail;
 use App\Services\AuditLogger;
 use App\Support\ApiResponse;
 use App\Support\Tenancy\TenantContext;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password as PasswordBroker;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -55,11 +57,18 @@ class UserController extends Controller
             'password' => ['nullable', Password::defaults()],
             'organization_unit_id' => ['nullable', 'uuid'],
             'role_code' => ['nullable', 'string', 'max:50'],
+            'send_invitation' => ['sometimes', 'boolean'],
         ]);
 
-        $email = Str::lower($data['email']);
+        // Même règle que pour l'attribution d'un rôle : seul un compte qui gère les paramètres crée un administrateur.
+        if (($data['role_code'] ?? null) === 'institution_admin' && ! $request->user()->hasPermission('settings.manage')) {
+            return ApiResponse::error(__('messages.forbidden'), 'FORBIDDEN', 403);
+        }
 
-        $user = DB::transaction(function () use ($data, $email) {
+        $email = Str::lower($data['email']);
+        $isNew = false;
+
+        $user = DB::transaction(function () use ($data, $email, &$isNew) {
             $existing = User::query()->where('email', $email)->first();
 
             if ($existing && InstitutionUserMembership::query()->where('user_id', $existing->id)->exists()) {
@@ -67,6 +76,9 @@ class UserController extends Controller
             }
 
             // Un compte existant dans une autre institution est rattaché sans toucher à son mot de passe.
+            // Un nouveau compte sans mot de passe reçoit un mot de passe aléatoire inutilisable :
+            // la personne choisit le sien grâce au lien d'invitation.
+            $isNew = $existing === null;
             $user = $existing ?? User::query()->create([
                 'name' => $data['name'],
                 'email' => $email,
@@ -97,11 +109,49 @@ class UserController extends Controller
 
         $this->audit->log('user.added_to_institution', $user, [], ['email' => $user->email]);
 
+        $invited = false;
+        if ($request->boolean('send_invitation', true)) {
+            // Lien d'activation seulement pour un nouveau compte dont l'administrateur n'a pas fixé le mot de passe.
+            $this->sendInvitation($request, $user, withActivationLink: $isNew && empty($data['password']));
+            $invited = true;
+        }
+
         return ApiResponse::success(
-            new UserResource($user->load(['organizationUnits', 'roleAssignments.role'])),
-            __('messages.created'),
+            new UserResource($user->refresh()->load(['organizationUnits', 'roleAssignments.role'])),
+            __($invited ? 'messages.user_invited' : 'messages.created'),
             201
         );
+    }
+
+    /** Renvoie le lien d'activation à une personne qui n'a pas encore choisi son mot de passe. */
+    public function resendInvitation(Request $request, string $id): JsonResponse
+    {
+        $user = $this->members()->findOrFail($id);
+
+        if (! $user->hasPendingInvitation()) {
+            throw ValidationException::withMessages(['user' => [__('messages.invitation_not_pending')]]);
+        }
+
+        $this->sendInvitation($request, $user, withActivationLink: true);
+
+        return ApiResponse::success(new UserResource($user->refresh()), __('messages.invitation_resent'));
+    }
+
+    private function sendInvitation(Request $request, User $user, bool $withActivationLink): void
+    {
+        $token = null;
+        if ($withActivationLink) {
+            $token = PasswordBroker::broker('invitations')->createToken($user);
+            $user->forceFill(['invited_at' => now()])->save();
+        }
+
+        $user->notify((new InvitationEmail(
+            $this->context->institution()->name,
+            $request->user()?->name,
+            $token,
+        ))->locale($user->preferred_language ?: 'fr'));
+
+        $this->audit->log('user.invitation_sent', $user, [], ['activation_link' => $withActivationLink]);
     }
 
     public function show(string $id): JsonResponse

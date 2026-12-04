@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
 import { Button, colors, styles } from "@/components/ui";
-import { ApiError } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 
@@ -17,6 +17,29 @@ export default function LoginScreen() {
   const [recovery, setRecovery] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Étape « mot de passe oublié » : la personne reçoit un e-mail avec un lien vers le site.
+  const [forgot, setForgot] = useState(false);
+  const [forgotDone, setForgotDone] = useState<string | null>(null);
+  const fr = locale === "fr";
+
+  const sendResetLink = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await api("auth/forgot-password", { method: "POST", body: JSON.stringify({ email }), locale });
+      setForgotDone(result.message);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : t("networkError"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const closeForgot = () => {
+    setForgot(false);
+    setForgotDone(null);
+    setError(null);
+  };
 
   const submit = async () => {
     setBusy(true);
@@ -77,6 +100,40 @@ export default function LoginScreen() {
             />
             <Button title={t("back")} variant="secondary" onPress={() => setChallenge(null)} />
           </View>
+        ) : forgot ? (
+          <View style={[styles.card, { gap: 12, padding: 20 }]}>
+            <Text style={styles.h1}>{fr ? "Mot de passe oublié" : "Forgot password"}</Text>
+            {forgotDone ? (
+              <>
+                <Text style={{ color: colors.text }}>{forgotDone}</Text>
+                <Text style={styles.label}>
+                  {fr
+                    ? "Ouvrez le lien reçu par e-mail pour choisir un nouveau mot de passe, puis revenez vous connecter ici. Pensez à regarder dans les courriers indésirables."
+                    : "Open the link in the email to choose a new password, then come back here to sign in. Remember to check your spam folder."}
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text style={styles.label}>
+                  {fr
+                    ? "Saisissez l'adresse e-mail de votre compte. Vous recevrez un lien pour choisir un nouveau mot de passe."
+                    : "Enter the email address of your account. You will receive a link to choose a new password."}
+                </Text>
+                <TextInput
+                  style={styles.input}
+                  value={email}
+                  onChangeText={setEmail}
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  keyboardType="email-address"
+                  testID="forgot-email"
+                />
+                {error && <Text style={styles.error}>{error}</Text>}
+                <Button title={fr ? "Recevoir le lien" : "Send me the link"} onPress={sendResetLink} loading={busy} disabled={!email} />
+              </>
+            )}
+            <Button title={t("back")} variant="secondary" onPress={closeForgot} />
+          </View>
         ) : (
         <View style={[styles.card, { gap: 12, padding: 20 }]}>
           <Text style={styles.h1}>{t("loginTitle")}</Text>
@@ -104,6 +161,16 @@ export default function LoginScreen() {
           )}
           {error && <Text style={styles.error}>{error}</Text>}
           <Button title={t("signIn")} onPress={submit} loading={busy} disabled={!email || !password} />
+          <Text
+            onPress={() => {
+              setError(null);
+              setForgot(true);
+            }}
+            style={{ color: colors.primary, textAlign: "center", paddingVertical: 4 }}
+            testID="forgot-link"
+          >
+            {fr ? "Mot de passe oublié ?" : "Forgot your password?"}
+          </Text>
         </View>
         )}
 

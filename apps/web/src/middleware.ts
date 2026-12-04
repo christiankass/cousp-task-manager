@@ -8,5 +8,6 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!login|api|_next|favicon.ico).*)"],
+  // Pages publiques : connexion, mot de passe oublié, nouveau mot de passe, activation d'un compte invité.
+  matcher: ["/((?!login|mot-de-passe-oublie|reinitialiser-mot-de-passe|activer-compte|api|_next|favicon.ico).*)"],
 };

@@ -99,6 +99,14 @@ return [
             'expire' => 60,
             'throttle' => 60,
         ],
+
+        // Lien d'activation envoyé aux nouveaux comptes : valable plus longtemps.
+        'invitations' => [
+            'provider' => 'users',
+            'table' => 'user_invitation_tokens',
+            'expire' => (int) env('INVITATION_EXPIRE_MINUTES', 10080),
+            'throttle' => 0,
+        ],
     ],
 
     /*

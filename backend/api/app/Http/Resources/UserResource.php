@@ -17,6 +17,8 @@ class UserResource extends JsonResource
             'preferred_language' => $this->preferred_language,
             'status' => $this->status,
             'last_login_at' => $this->last_login_at?->toIso8601ZuluString(),
+            'invitation_pending' => $this->invited_at !== null,
+            'invited_at' => $this->invited_at?->toIso8601ZuluString(),
             'units' => $this->whenLoaded('organizationUnits', fn () => $this->organizationUnits->map(fn ($u) => [
                 'id' => $u->id,
                 'name' => $u->name,

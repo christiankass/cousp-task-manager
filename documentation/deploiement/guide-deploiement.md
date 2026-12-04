@@ -50,7 +50,9 @@ nano .env.production
 1. `APP_DOMAIN`, `APP_URL`, `WEB_URL` : l'adresse choisie (par exemple `taches.cousp.cd`).
 2. `POSTGRES_ADMIN_PASSWORD`, `APP_DB_PASSWORD`, `REDIS_PASSWORD` : trois mots de passe
    différents. Pour en créer un : `openssl rand -base64 32`.
-3. Les réglages `MAIL_…` du compte d'envoi d'e-mails.
+3. Les réglages `MAIL_…` du compte d'envoi d'e-mails. Ils sont indispensables : c'est par e-mail
+   que les nouveaux utilisateurs reçoivent leur lien d'activation et que chacun peut
+   récupérer un mot de passe oublié. Les liens pointent vers `WEB_URL`.
 4. `APP_KEY`, la clé de chiffrement. Une fois les mots de passe remplis, lancer :
 
    ```bash
