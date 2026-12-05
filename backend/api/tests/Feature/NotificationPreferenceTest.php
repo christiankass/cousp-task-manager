@@ -51,11 +51,15 @@ class NotificationPreferenceTest extends TaskTestCase
     public function test_critical_tasks_always_appear_in_the_app(): void
     {
         $agent = $this->loginAs($this->agent, $this->cousp);
-        $this->putJson('/api/v1/notification-preferences', ['preferences' => ['task_critical' => ['in_app' => false, 'email' => false]]], $agent)
+        $types = $this->putJson('/api/v1/notification-preferences', ['preferences' => ['task_critical' => ['in_app' => false, 'email' => false]]], $agent)
             ->assertOk()
-            ->assertJsonPath('data.types.8.locked', ['in_app'])
-            ->assertJsonPath('data.types.8.channels.in_app', true)
-            ->assertJsonPath('data.types.8.channels.email', false);
+            ->json('data.types');
+
+        // Recherche par type : la position dans la liste change quand un type est ajouté.
+        $critical = collect($types)->firstWhere('type', 'task_critical');
+        $this->assertSame(['in_app'], $critical['locked']);
+        $this->assertTrue($critical['channels']['in_app']);
+        $this->assertFalse($critical['channels']['email']);
     }
 
     public function test_preferences_are_personal(): void
