@@ -66,12 +66,19 @@ class TaskResource extends JsonResource
         $isResponsible = $this->responsibleId() === $user->id;
         $isAssignee = $this->assignments->contains('user_id', $user->id);
 
+        $open = ! $this->status->isClosed();
+        $canManage = $access->canManage($user, $this->resource);
+
         return [
-            'update' => ! $this->status->isClosed() && $access->canManage($user, $this->resource),
+            'update' => $open && $canManage,
             'execute' => $isAssignee && ! $this->status->isClosed(),
             'submit' => $isResponsible && $this->status->canSubmit(),
             'decide' => $step !== null && app(ApprovalService::class)->canDecide($user, $this->resource, $step),
-            'delete' => ! $this->status->isClosed() && $access->hasForUnit($user, 'tasks.delete', $this->organization_unit_id),
+            'delete' => $open && $access->hasForUnit($user, 'tasks.delete', $this->organization_unit_id),
+            // Délégation : par le responsable lui-même ou par un gestionnaire (voir TaskController::assign).
+            'delegate' => $open && ($isResponsible || $canManage),
+            'attach' => $isAssignee || $this->created_by === $user->id,
+            'create_subtask' => $open && $access->hasForUnit($user, 'tasks.create', $this->organization_unit_id),
         ];
     }
 }

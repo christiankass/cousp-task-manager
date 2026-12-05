@@ -11,16 +11,19 @@ async function forward(request: NextRequest, { params }: { params: Promise<{ pat
 
   const url = `${API_URL}/${path.map(encodeURIComponent).join("/")}${request.nextUrl.search}`;
   const hasBody = !["GET", "HEAD"].includes(request.method);
+  // Envoi de fichier : le corps multipart est relayé tel quel, avec sa frontière d'origine.
+  const contentType = request.headers.get("content-type") ?? "";
+  const multipart = contentType.startsWith("multipart/form-data");
   const upstream = await fetch(url, {
     method: request.method,
     headers: {
       Accept: "application/json",
-      "Content-Type": "application/json",
+      "Content-Type": multipart ? contentType : "application/json",
       Authorization: `Bearer ${token}`,
       "Accept-Language": request.headers.get("accept-language") ?? "fr",
       ...clientIpHeaders(request),
     },
-    body: hasBody ? await request.text() : undefined,
+    body: hasBody ? (multipart ? await request.arrayBuffer() : await request.text()) : undefined,
   });
 
   if (upstream.status === 204) return new NextResponse(null, { status: 204 });

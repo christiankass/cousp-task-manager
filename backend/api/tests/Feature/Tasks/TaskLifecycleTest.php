@@ -122,6 +122,25 @@ class TaskLifecycleTest extends TaskTestCase
         $this->assertDatabaseHas('task_assignments', ['task_id' => $id, 'user_id' => $this->agent->id, 'assignment_role' => 'collaborator']);
     }
 
+    public function test_task_exposes_the_actions_available_to_each_person(): void
+    {
+        $id = $this->createTask();
+
+        // Le chef de service gère la tâche : modifier, déléguer, joindre (créateur), créer des sous-tâches.
+        $this->getJson("/api/v1/tasks/{$id}", $this->loginAs($this->head, $this->cousp))
+            ->assertJsonPath('data.can.update', true)
+            ->assertJsonPath('data.can.delegate', true)
+            ->assertJsonPath('data.can.attach', true)
+            ->assertJsonPath('data.can.create_subtask', true);
+
+        // Le responsable peut déléguer et joindre des documents, sans pouvoir modifier ni créer de sous-tâche.
+        $this->getJson("/api/v1/tasks/{$id}", $this->loginAs($this->agent, $this->cousp))
+            ->assertJsonPath('data.can.update', false)
+            ->assertJsonPath('data.can.delegate', true)
+            ->assertJsonPath('data.can.attach', true)
+            ->assertJsonPath('data.can.create_subtask', false);
+    }
+
     public function test_archiving_is_logical_and_requires_permission(): void
     {
         $id = $this->createTask();
