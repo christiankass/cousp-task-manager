@@ -8,6 +8,7 @@ use App\Models\DeviceToken;
 use App\Models\Task;
 use App\Models\User;
 use App\Notifications\TaskEmail;
+use App\Services\Settings\InstitutionSettings;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Collection;
 
@@ -59,7 +60,7 @@ class Notifier
                 }
             }
 
-            if (config('cousp.mail_notifications')) {
+            if (app(InstitutionSettings::class)->get('mail_notifications')) {
                 $user->notify((new TaskEmail($notification->title, $notification->message, $task->id))->locale($locale));
             }
         }

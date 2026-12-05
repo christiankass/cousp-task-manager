@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\PersonalAccessToken;
+use App\Services\Settings\InstitutionSettings;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -16,6 +17,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(TenantContext::class);
+        // Paramètres d'institution mis en cache le temps d'une requête ou d'une tâche.
+        $this->app->scoped(InstitutionSettings::class);
     }
 
     public function boot(): void

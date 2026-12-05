@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\V1\ApprovalTemplateController;
+use App\Http\Controllers\Api\V1\AuditController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\HealthEventController;
 use App\Http\Controllers\Api\V1\InstitutionController;
 use App\Http\Controllers\Api\V1\MeetingController;
@@ -12,6 +14,7 @@ use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OrganizationUnitController;
 use App\Http\Controllers\Api\V1\RecommendationController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\TaskAttachmentController;
 use App\Http\Controllers\Api\V1\TaskCommentController;
 use App\Http\Controllers\Api\V1\TaskController;
@@ -145,6 +148,23 @@ Route::prefix('v1')->group(function () {
         Route::get('reports/tasks', [ReportController::class, 'tasks']);
         Route::get('reports/meetings/{id}', [ReportController::class, 'meeting'])->whereUuid('id');
         Route::get('reports/health-events/{id}', [ReportController::class, 'healthEvent'])->whereUuid('id');
+
+        // Espace documentaire : pièces jointes des tâches visibles (téléchargement via la tâche).
+        Route::get('documents', [DocumentController::class, 'index']);
+
+        // Audit et sécurité (lecture seule).
+        Route::middleware('permission:audit.view')->prefix('audit')->group(function () {
+            Route::get('summary', [AuditController::class, 'summary']);
+            Route::get('logs', [AuditController::class, 'logs']);
+            Route::get('modules', [AuditController::class, 'modules']);
+            Route::get('logins', [AuditController::class, 'logins']);
+        });
+
+        // Paramètres de l'institution active.
+        Route::middleware('permission:settings.manage')->group(function () {
+            Route::get('settings', [SettingsController::class, 'show']);
+            Route::put('settings', [SettingsController::class, 'update']);
+        });
 
         Route::get('dashboard/overview', [DashboardController::class, 'overview']);
         Route::get('dashboard/overdue', [DashboardController::class, 'overdue']);

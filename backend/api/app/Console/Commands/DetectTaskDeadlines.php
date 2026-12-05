@@ -6,6 +6,7 @@ use App\Enums\TaskStatus;
 use App\Models\Institution;
 use App\Models\Task;
 use App\Services\Notifier;
+use App\Services\Settings\InstitutionSettings;
 use App\Services\Tasks\TaskHistory;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Console\Command;
@@ -53,7 +54,7 @@ class DetectTaskDeadlines extends Command
                     ->whereNull('validated_at')
                     ->whereNull('due_soon_notified_at')
                     ->whereNotIn('status', [TaskStatus::Submitted->value, TaskStatus::Validated->value])
-                    ->whereBetween('due_at', [now(), now()->addHours((int) config('cousp.due_soon_hours'))])
+                    ->whereBetween('due_at', [now(), now()->addHours((int) app(InstitutionSettings::class)->get('due_soon_hours'))])
                     ->with('assignments')
                     ->chunkById(200, function ($tasks) use ($notifier, &$dueSoonCount) {
                         foreach ($tasks as $task) {
