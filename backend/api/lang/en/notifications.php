@@ -12,5 +12,6 @@ return [
     'task_rejected' => ['title' => 'Corrections requested: :reference', 'message' => ':actor requested corrections on “:title”: :comments'],
     'task_validated' => ['title' => 'Task approved: :reference', 'message' => '“:title” has been approved.'],
     'task_commented' => ['title' => 'New comment: :reference', 'message' => ':actor commented on “:title”.'],
+    'task_mentioned' => ['title' => 'You were mentioned: :reference', 'message' => ':actor mentioned you in a comment on “:title”.'],
     'task_critical' => ['title' => 'Critical task: :reference', 'message' => ':actor created the critical task “:title”. Due: :due.'],
 ];

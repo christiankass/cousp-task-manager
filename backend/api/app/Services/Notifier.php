@@ -20,7 +20,7 @@ class Notifier
 {
     public const TYPES = [
         'task_assigned', 'task_updated', 'task_due_soon', 'task_overdue', 'task_submitted',
-        'task_rejected', 'task_validated', 'task_commented', 'task_critical',
+        'task_rejected', 'task_validated', 'task_commented', 'task_mentioned', 'task_critical',
     ];
 
     public function __construct(private TenantContext $context) {}

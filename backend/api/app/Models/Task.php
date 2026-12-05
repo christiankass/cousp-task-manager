@@ -114,6 +114,11 @@ class Task extends Model
         return $this->hasMany(TaskComment::class)->orderBy('created_at');
     }
 
+    public function checklists(): HasMany
+    {
+        return $this->hasMany(TaskChecklist::class)->orderBy('position')->orderBy('created_at');
+    }
+
     public function attachments(): HasMany
     {
         return $this->hasMany(TaskAttachment::class);

@@ -108,6 +108,13 @@ const fr = {
   accuracy: "précision",
   openMap: "Voir sur la carte",
   removeLocation: "Ne pas joindre",
+  checklists: "Listes de contrôle",
+  addChecklist: "Ajouter une liste",
+  checklistTitle: "Titre de la liste",
+  checklistRequired: "Obligatoire avant la soumission",
+  addItem: "Ajouter un élément",
+  create: "Créer",
+  mentionHint: "Tapez @ pour mentionner quelqu'un",
 };
 
 const en: typeof fr = {
@@ -214,6 +221,13 @@ const en: typeof fr = {
   accuracy: "accuracy",
   openMap: "Show on map",
   removeLocation: "Don't attach",
+  checklists: "Checklists",
+  addChecklist: "Add a checklist",
+  checklistTitle: "Checklist title",
+  checklistRequired: "Required before submitting",
+  addItem: "Add an item",
+  create: "Create",
+  mentionHint: "Type @ to mention someone",
 };
 
 export type Locale = "fr" | "en";

@@ -29,4 +29,6 @@ return [
     'submitted' => 'Task submitted for approval',
     'approved' => 'Approval recorded',
     'rejected' => 'Corrections requested',
+    'checklist_incomplete' => 'The required checklist “:title” is not fully checked.',
+    'checklist_required_manager_only' => 'Only the person managing the task can make a checklist required or remove items from it.',
 ];

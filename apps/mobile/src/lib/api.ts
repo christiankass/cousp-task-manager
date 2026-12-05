@@ -66,7 +66,7 @@ export type Task = {
   organization_unit?: { id: string; name: string };
   due_at: string | null;
   assignees?: { user_id: string; name: string; role: "responsible" | "collaborator" }[];
-  can?: { update: boolean; execute: boolean; submit: boolean; decide: boolean; delete: boolean };
+  can?: { update: boolean; execute: boolean; submit: boolean; decide: boolean; delete: boolean; checklist?: boolean; checklist_manage?: boolean };
 };
 
 export type Me = {
