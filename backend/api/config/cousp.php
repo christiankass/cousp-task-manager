@@ -21,6 +21,20 @@ return [
         'mimes' => ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'csv', 'txt', 'jpg', 'jpeg', 'png', 'zip'],
     ],
     /*
+    | Analyse antivirus des fichiers déposés, par le service ClamAV (voir docker-compose.*.yml).
+    | ANTIVIRUS_REQUIRED=true : si l'antivirus ne répond pas, le dépôt est refusé (« réessayez plus tard »).
+    | ANTIVIRUS_REQUIRED=false : le fichier est accepté, marqué « en attente d'analyse », puis analysé
+    | automatiquement dès que l'antivirus répond (commande attachments:scan-pending, toutes les 10 minutes).
+    */
+    'antivirus' => [
+        'enabled' => env('ANTIVIRUS_ENABLED', false),
+        'host' => env('ANTIVIRUS_HOST', 'clamav'),
+        'port' => env('ANTIVIRUS_PORT', 3310),
+        'timeout' => env('ANTIVIRUS_TIMEOUT', 30),
+        'required' => env('ANTIVIRUS_REQUIRED', true),
+    ],
+
+    /*
     | Double authentification (application TOTP : Google Authenticator, Microsoft Authenticator…).
     | Les comptes ayant l'une de ces permissions sont invités à l'activer ; avec
     | MFA_ENFORCE_PRIVILEGED=true ils ne peuvent plus rien faire d'autre tant qu'elle n'est pas active.

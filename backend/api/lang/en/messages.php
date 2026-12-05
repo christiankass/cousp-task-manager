@@ -26,4 +26,6 @@ return [
     'user_invited' => 'Account created. An invitation email has been sent.',
     'invitation_resent' => 'Invitation sent again',
     'invitation_not_pending' => 'This person has already activated their account. They can use "forgot password" if needed.',
+    'file_infected' => 'This file contains a virus (:virus) and was rejected. It was not saved. Delete it from your device and ask the sender for a clean copy.',
+    'antivirus_unavailable' => 'Virus scanning is temporarily unavailable, so the file was not saved. Please try again in a few minutes.',
 ];

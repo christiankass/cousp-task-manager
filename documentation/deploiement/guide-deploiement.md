@@ -126,15 +126,52 @@ pour le compte de l'équipe informatique.
 | `nginx` | Porte d'entrée HTTPS, envoie chaque demande au web ou à l'API |
 | `web` | Application web |
 | `api` | API (utilisée par le web et l'application mobile) |
-| `scheduler` | Toutes les 15 min : retards et échéances proches. Toutes les heures : création des tâches récurrentes |
+| `scheduler` | Toutes les 10 min : analyse des documents en attente d'antivirus. Toutes les 15 min : retards et échéances proches. Toutes les heures : création des tâches récurrentes |
 | `queue` | Envoi des e-mails et des notifications sur téléphone |
 | `postgres` | Base de données |
 | `redis` | Mémoire rapide et file d'attente |
+| `clamav` | Antivirus : analyse chaque fichier déposé avant qu'il soit enregistré |
 | `certbot` | Renouvellement du certificat HTTPS |
 
 Les conteneurs redémarrent seuls après une panne ou un redémarrage du serveur.
 
 Voir les journaux d'un service : `docker compose -f docker-compose.prod.yml logs -f --tail=100 api`
+
+### Antivirus (ClamAV)
+
+Chaque document joint à une tâche est analysé par **ClamAV**, un antivirus libre et gratuit
+qui tourne sur ce serveur : les fichiers ne sont envoyés à aucune entreprise extérieure.
+Il télécharge seul sa liste de virus à jour plusieurs fois par jour (il lui faut donc un accès
+Internet sortant) et utilise environ 1,5 Go de mémoire. Au premier démarrage, comptez deux à
+trois minutes avant qu'il soit prêt.
+
+- **Fichier infecté** : le dépôt est refusé, rien n'est enregistré, la personne voit
+  « Ce fichier contient un virus (…) et a été refusé ». L'événement apparaît dans le
+  **journal d'audit** (« Virus détecté dans un document »), avec le nom du fichier et du virus.
+- **Antivirus arrêté ou injoignable** : par défaut (`ANTIVIRUS_REQUIRED=true`) le dépôt est
+  refusé avec le message « L'analyse antivirus est momentanément indisponible… réessayez
+  dans quelques minutes », et l'incident est noté dans le journal d'audit. Aucun fichier non
+  analysé n'entre donc dans la plateforme. ClamAV redémarre seul en cas de panne.
+- Si vous préférez ne jamais bloquer les dépôts, mettez `ANTIVIRUS_REQUIRED=false` dans
+  `.env.production` : pendant une panne, les fichiers sont acceptés « en attente d'analyse »,
+  puis analysés automatiquement toutes les 10 minutes dès que l'antivirus répond ; un fichier
+  infecté est alors supprimé, et la suppression est notée dans l'historique de la tâche et
+  dans le journal d'audit.
+
+Vérifier que l'antivirus fonctionne (il doit détecter le fichier de test EICAR, inoffensif) :
+
+```bash
+$C exec api php artisan antivirus:status
+```
+
+Après la première mise en service, analyser aussi les documents déposés **avant** l'antivirus :
+
+```bash
+$C exec api php artisan attachments:scan-pending --all
+```
+
+ClamAV n'analyse pas les fichiers de plus de 25 Mo. La limite des pièces jointes
+(`ATTACHMENTS_MAX_KB=20480`, soit 20 Mo) doit donc rester en dessous.
 
 ## 8. Sauvegardes
 
@@ -239,6 +276,7 @@ avec EAS Build (`npx eas build`), voir `apps/mobile/README.md`.
 - [ ] Le compte PostgreSQL de l'application n'est pas super-utilisateur (créé ainsi automatiquement).
 - [ ] `MFA_ENFORCE_PRIVILEGED=true`, et chaque administrateur a activé la connexion en deux étapes.
 - [ ] Les comptes de démonstration n'existent pas en production.
+- [ ] `php artisan antivirus:status` confirme que l'antivirus détecte le fichier de test.
 - [ ] Sauvegarde nocturne active, copiée hors du serveur, test de restauration fait ce mois-ci.
 - [ ] Le port 22 (SSH) n'est ouvert qu'à l'équipe informatique ; connexion SSH par clé uniquement.
 - [ ] Les mises à jour de sécurité du système sont automatiques : `sudo apt install unattended-upgrades`.

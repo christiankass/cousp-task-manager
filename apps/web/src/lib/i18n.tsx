@@ -97,7 +97,7 @@ const dictionaries = {
     s_todo: "À faire", s_in_progress: "En cours", s_on_hold: "En attente", s_submitted: "Soumise", s_validated: "Validée", s_rejected: "À corriger",
     p_low: "Basse", p_normal: "Normale", p_high: "Élevée", p_critical: "Critique",
     t_administrative: "Administrative", t_operational: "Opérationnelle",
-    e_created: "Création", e_status_changed: "Changement de statut", e_progress_updated: "Progression", e_submitted: "Soumission", e_validated: "Validation finale", e_rejected: "Corrections demandées", e_approval_step_approved: "Étape validée", e_due_date_changed: "Échéance modifiée", e_overdue_detected: "Retard détecté", e_delegated: "Délégation", e_collaborator_added: "Collaborateur ajouté", e_collaborator_removed: "Collaborateur retiré", e_transferred: "Transfert", e_attachment_added: "Document ajouté", e_archived: "Archivage",
+    e_created: "Création", e_status_changed: "Changement de statut", e_progress_updated: "Progression", e_submitted: "Soumission", e_validated: "Validation finale", e_rejected: "Corrections demandées", e_approval_step_approved: "Étape validée", e_due_date_changed: "Échéance modifiée", e_overdue_detected: "Retard détecté", e_delegated: "Délégation", e_collaborator_added: "Collaborateur ajouté", e_collaborator_removed: "Collaborateur retiré", e_transferred: "Transfert", e_attachment_added: "Document ajouté", e_attachment_removed_virus: "Document supprimé (virus)", e_archived: "Archivage",
   },
   en: {
     appName: "COUSP Task Manager",
@@ -193,7 +193,7 @@ const dictionaries = {
     s_todo: "To do", s_in_progress: "In progress", s_on_hold: "Pending", s_submitted: "Submitted", s_validated: "Approved", s_rejected: "To correct",
     p_low: "Low", p_normal: "Normal", p_high: "High", p_critical: "Critical",
     t_administrative: "Administrative", t_operational: "Operational",
-    e_created: "Created", e_status_changed: "Status change", e_progress_updated: "Progress", e_submitted: "Submitted", e_validated: "Final approval", e_rejected: "Corrections requested", e_approval_step_approved: "Step approved", e_due_date_changed: "Due date changed", e_overdue_detected: "Overdue detected", e_delegated: "Delegated", e_collaborator_added: "Collaborator added", e_collaborator_removed: "Collaborator removed", e_transferred: "Transferred", e_attachment_added: "Document added", e_archived: "Archived",
+    e_created: "Created", e_status_changed: "Status change", e_progress_updated: "Progress", e_submitted: "Submitted", e_validated: "Final approval", e_rejected: "Corrections requested", e_approval_step_approved: "Step approved", e_due_date_changed: "Due date changed", e_overdue_detected: "Overdue detected", e_delegated: "Delegated", e_collaborator_added: "Collaborator added", e_collaborator_removed: "Collaborator removed", e_transferred: "Transferred", e_attachment_added: "Document added", e_attachment_removed_virus: "Document removed (virus)", e_archived: "Archived",
   },
 } as const;
 

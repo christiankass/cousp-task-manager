@@ -32,6 +32,11 @@ Mot de passe de tous les comptes : **`Cousp@2026!`**
 
 Les e-mails envoyés par l'application (notifications) s'affichent sur **http://localhost:8025**.
 
+Chaque document joint à une tâche est analysé par l'antivirus ClamAV, qui tourne lui aussi
+sur l'ordinateur. Un fichier contenant un virus est refusé avec un message clair. Au tout
+premier démarrage, l'antivirus met une à deux minutes à être prêt ; il a besoin d'environ
+1 Go de mémoire en plus.
+
 ## 4. Arrêter, recommencer
 
 - **`arreter-demo.bat`** : arrête l'application. Les essais sont conservés.
@@ -41,6 +46,7 @@ Les e-mails envoyés par l'application (notifications) s'affichent sur **http://
 
 - « Le démarrage a échoué » : vérifier que Docker Desktop est ouvert et que la baleine est verte, puis relancer.
 - La page ne s'affiche pas : attendre une minute et actualiser.
+- « L'analyse antivirus est momentanément indisponible » : l'antivirus démarre encore, réessayer une minute plus tard.
 - Le port 8080 est déjà utilisé par un autre logiciel : fermer ce logiciel, ou demander de l'aide.
 
 > Ce mode d'essai utilise des mots de passe connus de tous. Pour la vraie mise en ligne,
