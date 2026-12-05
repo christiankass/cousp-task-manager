@@ -41,6 +41,8 @@ function AuthGate() {
       <Stack.Screen name="login" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="tache/[id]" options={{ title: "" }} />
+      <Stack.Screen name="tache/nouvelle" options={{ title: "" }} />
+      <Stack.Screen name="mission/[id]" options={{ title: "" }} />
     </Stack>
   );
 }

@@ -92,9 +92,17 @@ class MissionController extends Controller
     public function report(Request $request, string $id): JsonResponse
     {
         $mission = OperationalMission::query()->with('task')->findOrFail($id);
-        $data = $request->validate(['report' => ['required', 'string', 'max:50000']]);
+        $data = $request->validate([
+            'report' => ['required', 'string', 'max:50000'],
+            // Position facultative, envoyée seulement si le chef de mission l'a acceptée sur son téléphone.
+            'location' => ['nullable', 'array'],
+            'location.latitude' => ['required_with:location', 'numeric', 'between:-90,90'],
+            'location.longitude' => ['required_with:location', 'numeric', 'between:-180,180'],
+            'location.accuracy' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'location.captured_at' => ['nullable', 'date'],
+        ]);
 
-        $this->missions->submitReport($mission, $data['report'], $request->user());
+        $this->missions->submitReport($mission, $data['report'], $request->user(), $data['location'] ?? null);
 
         return ApiResponse::success(P::mission($this->loaded($mission), true), __('tasks.submitted'));
     }

@@ -116,6 +116,40 @@ class HealthEventMissionTest extends TaskTestCase
         $this->assertSame(1, $this->getJson("/api/v1/health-events/{$event['id']}", $headers)->json('data.stats.by_status.validated'));
     }
 
+    public function test_a_mission_report_can_carry_the_leader_position(): void
+    {
+        $mission = $this->postJson('/api/v1/missions', [
+            'title' => 'Riposte vaccinale', 'destination' => 'ZS Kintambo', 'objectives' => 'Vacciner',
+            'departure_at' => now()->toIso8601String(), 'return_at' => now()->addDays(2)->toIso8601String(),
+            'organization_unit_id' => $this->service->id, 'mission_leader_id' => $this->agent->id,
+        ], $this->loginAs($this->coordinator, $this->cousp))->assertCreated()->json('data');
+
+        $agent = $this->loginAs($this->agent, $this->cousp);
+        $this->postJson("/api/v1/missions/{$mission['id']}/report", [
+            'report' => 'Position hors limites', 'location' => ['latitude' => 120, 'longitude' => 15.3],
+        ], $agent)->assertUnprocessable()->assertJsonValidationErrors(['location.latitude']);
+
+        $this->postJson("/api/v1/missions/{$mission['id']}/report", [
+            'report' => '320 enfants vaccinés.',
+            'location' => ['latitude' => -4.3317, 'longitude' => 15.3139, 'accuracy' => 12.6, 'captured_at' => now()->toIso8601String()],
+        ], $agent)->assertOk()
+            ->assertJsonPath('data.report_location.latitude', -4.3317)
+            ->assertJsonPath('data.report_location.longitude', 15.3139)
+            ->assertJsonPath('data.report_location.accuracy', 13);
+    }
+
+    public function test_a_mission_report_without_position_stays_without_position(): void
+    {
+        $mission = $this->postJson('/api/v1/missions', [
+            'title' => 'Supervision', 'destination' => 'ZS Lemba', 'objectives' => 'Superviser',
+            'departure_at' => now()->toIso8601String(), 'return_at' => now()->addDay()->toIso8601String(),
+            'organization_unit_id' => $this->service->id, 'mission_leader_id' => $this->agent->id,
+        ], $this->loginAs($this->coordinator, $this->cousp))->assertCreated()->json('data');
+
+        $this->postJson("/api/v1/missions/{$mission['id']}/report", ['report' => 'RAS'], $this->loginAs($this->agent, $this->cousp))
+            ->assertOk()->assertJsonPath('data.report_location', null);
+    }
+
     public function test_only_event_managers_create_missions(): void
     {
         $this->postJson('/api/v1/missions', [

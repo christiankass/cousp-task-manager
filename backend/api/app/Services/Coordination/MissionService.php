@@ -101,7 +101,8 @@ class MissionService
     }
 
     /** Le chef de mission dépose son rapport ; il part en validation comme un livrable de tâche. */
-    public function submitReport(OperationalMission $mission, string $report, User $user): OperationalMission
+    /** @param  array{latitude: float, longitude: float, accuracy?: float|null, captured_at?: string|null}|null  $location */
+    public function submitReport(OperationalMission $mission, string $report, User $user, ?array $location = null): OperationalMission
     {
         if ($user->id !== $mission->mission_leader_id) {
             abort(403, __('coordination.only_leader_reports'));
@@ -113,10 +114,17 @@ class MissionService
             $this->tasks->changeStatus($task, TaskStatus::InProgress, $user);
         }
 
-        DB::transaction(function () use ($mission, $report, $task, $user) {
-            $mission->update(['report' => $report, 'report_submitted_at' => now()]);
+        DB::transaction(function () use ($mission, $report, $task, $user, $location) {
+            $mission->update([
+                'report' => $report,
+                'report_submitted_at' => now(),
+                'report_latitude' => $location['latitude'] ?? null,
+                'report_longitude' => $location['longitude'] ?? null,
+                'report_location_accuracy' => isset($location['accuracy']) ? (int) round((float) $location['accuracy']) : null,
+                'report_location_captured_at' => $location ? ($location['captured_at'] ?? now()) : null,
+            ]);
             $this->approvals->submit($task->refresh(), $user, __('coordination.report_submitted_comment', ['reference' => $mission->reference]));
-            $this->audit->log('mission.report_submitted', $mission, [], ['reference' => $mission->reference]);
+            $this->audit->log('mission.report_submitted', $mission, [], ['reference' => $mission->reference, 'with_location' => $location !== null]);
         });
 
         return $mission->refresh();

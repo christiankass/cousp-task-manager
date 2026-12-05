@@ -2,9 +2,10 @@ import * as ImagePicker from "expo-image-picker";
 import { Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
-import { Badge, Button, Loading, StatusBadge, colors, styles } from "@/components/ui";
-import { ApiError, api, formatDate, type Task, type TaskStatus } from "@/lib/api";
+import { Badge, Button, Chip, Loading, SelectField, StatusBadge, colors, styles, type Option } from "@/components/ui";
+import { ApiError, api, formatDate, loadPeople, type Task, type TaskStatus } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { useSession } from "@/lib/session";
 
 type Comment = { id: string; content: string; author: { name: string }; created_at: string };
 type Attachment = { id: string; file_name: string; uploaded_by: { name: string }; created_at: string };
@@ -12,6 +13,7 @@ type Attachment = { id: string; file_name: string; uploaded_by: { name: string }
 export default function TaskScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, tx, locale } = useI18n();
+  const { me } = useSession();
   const [task, setTask] = useState<Task | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -19,6 +21,8 @@ export default function TaskScreen() {
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [people, setPeople] = useState<Option[] | null>(null);
+  const [assignRole, setAssignRole] = useState<"collaborator" | "responsible">("collaborator");
 
   const load = useCallback(async () => {
     try {
@@ -94,11 +98,29 @@ export default function TaskScreen() {
     Alert.alert(t("uploaded"));
   };
 
+  /** Ajoute une personne à la tâche (attribution par un gestionnaire, ou délégation par le responsable). */
+  const openAssign = () => {
+    setAssignRole("collaborator");
+    loadPeople(locale)
+      .then((list) => setPeople(list.map((p) => ({ value: p.id, label: p.name, hint: p.units?.map((u) => u.name).join(", ") || p.email }))))
+      .catch(() => setError(t("networkError")));
+  };
+
+  const assign = (userId: string) =>
+    run("assign", async () => {
+      await api(`tasks/${id}/assignments`, { method: "POST", locale, body: JSON.stringify({ user_id: userId, role: assignRole }) });
+      setPeople(null);
+      Alert.alert(t("assigned"));
+    });
+
   if (!task) return error ? <Text style={[styles.error, { padding: 16 }]}>{error}</Text> : <Loading />;
 
   const responsible = task.assignees?.find((a) => a.role === "responsible");
   const can = task.can;
   const showNote = can?.execute || can?.submit || can?.decide;
+  const closed = task.status === "validated";
+  const canAssign = !closed && (can?.update || responsible?.user_id === me?.user.id);
+  const assigned = new Set(task.assignees?.map((a) => a.user_id));
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={90}>
@@ -159,6 +181,32 @@ export default function TaskScreen() {
         )}
 
         {error && <Text style={styles.error}>{error}</Text>}
+
+        <Text style={styles.h2}>
+          {t("team")} ({task.assignees?.length ?? 0})
+        </Text>
+        <View style={[styles.card, { gap: 6 }]}>
+          {task.assignees?.map((a) => (
+            <View key={a.user_id} style={styles.row}>
+              <Text style={{ color: colors.text, flexShrink: 1 }}>{a.name}</Text>
+              <Text style={styles.meta}>{a.role === "responsible" ? t("responsible") : t("collaborator")}</Text>
+            </View>
+          ))}
+          {canAssign && people === null && (
+            <Button title={`+ ${t("assign")}`} variant="secondary" onPress={openAssign} style={{ marginTop: 6 }} />
+          )}
+          {canAssign && people !== null && (
+            <View style={{ gap: 8, marginTop: 6 }}>
+              <Text style={styles.label}>{t("assignAs")}</Text>
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <Chip label={t("collaborator")} selected={assignRole === "collaborator"} onPress={() => setAssignRole("collaborator")} />
+                <Chip label={t("responsible")} selected={assignRole === "responsible"} onPress={() => setAssignRole("responsible")} />
+              </View>
+              <SelectField label="" value="" placeholder={t("choose")} options={people.filter((p) => (assignRole === "responsible" ? p.value !== responsible?.user_id : !assigned.has(p.value)))} onChange={assign} />
+              <Button title={t("cancel")} variant="secondary" onPress={() => setPeople(null)} loading={busy === "assign"} />
+            </View>
+          )}
+        </View>
 
         <Text style={styles.h2}>
           {t("attachments")} ({attachments.length})

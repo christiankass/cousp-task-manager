@@ -159,6 +159,12 @@ class CoordinationPresenter
             'report_submitted_at' => self::iso($m->report_submitted_at),
         ] + ($full ? [
             'report' => $m->report,
+            'report_location' => $m->report_latitude !== null ? [
+                'latitude' => $m->report_latitude,
+                'longitude' => $m->report_longitude,
+                'accuracy' => $m->report_location_accuracy,
+                'captured_at' => self::iso($m->report_location_captured_at),
+            ] : null,
             'members' => $m->members->map(fn ($mm) => [
                 'id' => $mm->id, 'user' => self::person($mm->user), 'assignment' => $mm->assignment, 'participation_status' => $mm->participation_status,
             ])->values(),

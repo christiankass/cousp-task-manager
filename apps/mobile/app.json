@@ -18,7 +18,10 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "cd.cousp.task"
+      "package": "cd.cousp.task",
+      "blockedPermissions": [
+        "ACCESS_BACKGROUND_LOCATION"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -38,6 +41,12 @@
         {
           "cameraPermission": "COUSP Task utilise l'appareil photo pour joindre des preuves d'exécution aux tâches.",
           "photosPermission": "COUSP Task accède à vos photos pour les joindre aux tâches."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "COUSP Task utilise votre position, seulement si vous l'acceptez, pour l'ajouter au rapport de mission."
         }
       ]
     ],
