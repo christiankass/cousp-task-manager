@@ -24,6 +24,7 @@ return [
             'task_rejected' => ['label' => 'Corrections requested', 'description' => 'When your manager asks you to rework a task.'],
             'task_validated' => ['label' => 'Task validated', 'description' => 'When one of your tasks is validated.'],
             'task_commented' => ['label' => 'New comment', 'description' => 'When someone comments on a task that concerns you.'],
+            'task_mentioned' => ['label' => 'Mention in a comment', 'description' => 'Someone mentioned you with @ in a comment on a task.'],
             'task_critical' => ['label' => 'Critical task', 'description' => 'Urgent task: it is always shown in the app.'],
         ],
     ],

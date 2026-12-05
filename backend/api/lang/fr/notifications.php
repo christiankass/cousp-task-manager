@@ -24,6 +24,7 @@ return [
             'task_rejected' => ['label' => 'Corrections demandées', 'description' => 'Quand votre responsable vous demande de reprendre une tâche.'],
             'task_validated' => ['label' => 'Tâche validée', 'description' => 'Quand une de vos tâches est validée.'],
             'task_commented' => ['label' => 'Nouveau commentaire', 'description' => 'Quand quelqu\'un commente une tâche qui vous concerne.'],
+            'task_mentioned' => ['label' => 'Mention dans un commentaire', 'description' => 'Quelqu\'un vous a mentionné avec @ dans un commentaire sur une tâche.'],
             'task_critical' => ['label' => 'Tâche critique', 'description' => 'Tâche urgente : elle reste toujours affichée dans l\'application.'],
         ],
     ],
