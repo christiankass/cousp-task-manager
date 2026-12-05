@@ -8,14 +8,16 @@ du COUSP, ouverte à d'autres institutions (INSP…). Cahier des charges et doss
 
 ```
 apps/web/          Application web (Next.js)
-apps/mobile/       Application mobile (Expo) — lot 2
+apps/mobile/       Application mobile (Expo)
 backend/api/       API REST (Laravel 13, PostgreSQL, Sanctum)
 packages/          Code partagé web/mobile — à venir
-infrastructure/    Docker, Nginx
-documentation/     Cahier des charges et conception
+infrastructure/    Docker, Nginx, scripts de production (sauvegardes)
+documentation/     Cahier des charges, documentation technique, déploiement, démonstration
 ```
 
 ## Avancement
+
+Tous les lots prévus sont terminés et intégrés à la branche principale.
 
 | Lot | Contenu | État |
 |-----|---------|------|
@@ -23,8 +25,30 @@ documentation/     Cahier des charges et conception
 | 1 | Tâches, validation hiérarchique, retards, notifications, tableau de bord | ✅ |
 | 2 | Application mobile (Expo) : mes tâches, validation, photos, notifications push | ✅ |
 | 3 | Réunions et recommandations converties en tâches, urgences sanitaires (actions, sitreps, clôture), missions de terrain | ✅ |
-| 4 | Rapports PDF/Excel, calendrier, Kanban, tâches récurrentes, connexion en deux étapes, mise en production | en revue |
-| — | Menus Documents (espace documentaire), Audit et sécurité (journal, connexions, synthèse), Paramètres de l'institution | en revue |
+| 4 | Rapports PDF/Excel, calendrier, Kanban, tâches récurrentes, connexion en deux étapes, mise en production | ✅ |
+
+Compléments intégrés depuis :
+
+| PR | Contenu | État |
+|----|---------|------|
+| #6 | Démonstration locale avec Docker (double-clic sous Windows) — [guide](documentation/demo-locale.md) | ✅ |
+| #7 | Mobile : créer et attribuer des tâches, missions, rapport de mission avec position | ✅ |
+| #8 | Mot de passe oublié et invitation des nouveaux utilisateurs (lien d'activation par e-mail) | ✅ |
+| #9 | Menus Documents (espace documentaire), Audit et sécurité (journal, connexions, synthèse), Paramètres de l'institution | ✅ |
+| #10 | Web : actions de la fiche tâche (documents, modifier, reporter l'échéance, collaborateurs, déléguer, transférer, sous-tâches) | ✅ |
+| #11 | Web : position jointe au rapport de mission | ✅ |
+| #12 | Analyse antivirus (ClamAV) des documents déposés | ✅ |
+
+Hors première version : mode hors ligne, SMS/WhatsApp, cartographie, intelligence artificielle.
+
+## Documentation
+
+| Document | Pour qui |
+|---|---|
+| [Documentation technique du serveur et de l'API](documentation/technique/README.md) : architecture, points d'entrée, modèle de données, isolation des institutions, configuration | Développeurs, administrateurs système, auditeurs |
+| [Guide de mise en production](documentation/deploiement/guide-deploiement.md) | Administrateurs système |
+| [Démonstration locale](documentation/demo-locale.md) | Toute personne voulant essayer l'application sur un PC Windows |
+| [Cahier des charges](documentation/cahier-des-charges) | Référence fonctionnelle |
 
 ## Démarrage en local
 
@@ -69,9 +93,10 @@ Comptes de démonstration (mot de passe `Cousp@2026!`) :
 |---|---|---|
 | `tasks:detect-deadlines` | toutes les 15 min | Repère les retards et les échéances proches, prévient les personnes concernées |
 | `tasks:generate-recurring` | toutes les heures | Crée les tâches des séries récurrentes arrivées à leur date |
+| `attachments:scan-pending` | toutes les 10 min | Analyse les documents acceptés pendant une panne de l'antivirus |
 
 ```bash
-php artisan schedule:work            # en développement : lance les deux commandes à leur rythme
+php artisan schedule:work            # en développement : lance les commandes à leur rythme
 php artisan tasks:generate-recurring # exécution manuelle
 ```
 
@@ -107,4 +132,8 @@ serveur Docker (`docker-compose.prod.yml`), HTTPS, premier administrateur
   politique de mots de passe robustes, jetons expirant après 8 h, cookie httpOnly côté web.
 - Journal d'audit en ajout seul, protégé par un déclencheur PostgreSQL.
 - Connexion en deux étapes (codes TOTP et codes de secours), exigible pour les comptes à
-  privilèges avec `MFA_ENFORCE_PRIVILEGED=true`.
+  privilèges avec `MFA_ENFORCE_PRIVILEGED=true` ou dans les paramètres de l'institution.
+- Mot de passe oublié et activation des comptes invités par lien e-mail à durée limitée.
+- Analyse antivirus (ClamAV) de chaque document déposé ; un fichier infecté est refusé et journalisé.
+
+Détails : [`documentation/technique/securite-et-isolation.md`](documentation/technique/securite-et-isolation.md).
