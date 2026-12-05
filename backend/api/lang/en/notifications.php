@@ -13,4 +13,18 @@ return [
     'task_validated' => ['title' => 'Task approved: :reference', 'message' => '“:title” has been approved.'],
     'task_commented' => ['title' => 'New comment: :reference', 'message' => ':actor commented on “:title”.'],
     'task_critical' => ['title' => 'Critical task: :reference', 'message' => ':actor created the critical task “:title”. Due: :due.'],
+    'preferences' => [
+        'channels' => ['in_app' => 'In the app', 'email' => 'By email', 'push' => 'On the phone'],
+        'types' => [
+            'task_assigned' => ['label' => 'New task assigned', 'description' => 'When a task is assigned to you or you are added as a collaborator.'],
+            'task_updated' => ['label' => 'Task updated', 'description' => 'When a task that concerns you changes (due date, description, transfer…).'],
+            'task_due_soon' => ['label' => 'Due date approaching', 'description' => 'Reminder before one of your tasks is due.'],
+            'task_overdue' => ['label' => 'Overdue task', 'description' => 'When a task has passed its due date.'],
+            'task_submitted' => ['label' => 'Task to validate', 'description' => 'When a task is submitted to you for validation.'],
+            'task_rejected' => ['label' => 'Corrections requested', 'description' => 'When your manager asks you to rework a task.'],
+            'task_validated' => ['label' => 'Task validated', 'description' => 'When one of your tasks is validated.'],
+            'task_commented' => ['label' => 'New comment', 'description' => 'When someone comments on a task that concerns you.'],
+            'task_critical' => ['label' => 'Critical task', 'description' => 'Urgent task: it is always shown in the app.'],
+        ],
+    ],
 ];

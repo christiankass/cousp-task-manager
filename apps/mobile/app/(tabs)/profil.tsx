@@ -1,4 +1,5 @@
 import { ScrollView, Text, View } from "react-native";
+import { NotificationSettings } from "@/components/NotificationSettings";
 import { Button, styles } from "@/components/ui";
 import { api, API_URL } from "@/lib/api";
 import { useI18n, type Locale } from "@/lib/i18n";
@@ -27,6 +28,8 @@ export default function ProfileScreen() {
         <Button title="Français" variant={locale === "fr" ? "primary" : "secondary"} onPress={() => changeLanguage("fr")} style={{ flex: 1 }} />
         <Button title="English" variant={locale === "en" ? "primary" : "secondary"} onPress={() => changeLanguage("en")} style={{ flex: 1 }} />
       </View>
+
+      <NotificationSettings />
 
       <Button title={t("logout")} variant="danger" onPress={logout} style={{ marginTop: 24 }} />
       <Text style={[styles.meta, { fontSize: 11, textAlign: "center", marginTop: 12 }]}>{API_URL}</Text>
