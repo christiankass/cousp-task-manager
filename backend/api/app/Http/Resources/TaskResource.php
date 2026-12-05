@@ -78,6 +78,9 @@ class TaskResource extends JsonResource
             // Délégation : par le responsable lui-même ou par un gestionnaire (voir TaskController::assign).
             'delegate' => $open && ($isResponsible || $canManage),
             'attach' => $isAssignee || $this->created_by === $user->id,
+            // Listes de contrôle : créer, cocher (voir TaskChecklistController) ; « manage » pour les rendre obligatoires.
+            'checklist' => $open && ($isAssignee || $canManage),
+            'checklist_manage' => $open && $canManage,
             'create_subtask' => $open && $access->hasForUnit($user, 'tasks.create', $this->organization_unit_id),
         ];
     }

@@ -62,6 +62,13 @@ class ApprovalService
             throw new ConflictHttpException(__('tasks.cannot_submit_from', ['status' => __('tasks.status.'.$task->status->value)]));
         }
 
+        // Listes de contrôle obligatoires : tous les éléments doivent être cochés.
+        foreach ($task->checklists()->where('is_required', true)->with('items')->get() as $checklist) {
+            if (! $checklist->isComplete()) {
+                throw new ConflictHttpException(__('tasks.checklist_incomplete', ['title' => $checklist->title]));
+            }
+        }
+
         $steps = $this->planSteps($task);
 
         if ($steps->isEmpty()) {

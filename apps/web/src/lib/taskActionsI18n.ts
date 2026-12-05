@@ -36,6 +36,20 @@ const fr = {
   noPeople: "Aucune personne disponible : vous n'avez pas accès à la liste des membres.",
   people: "Équipe",
   stillCollaborator: "déjà sur la tâche",
+  checklists: "Listes de contrôle",
+  noChecklists: "Aucune liste de contrôle.",
+  addChecklist: "Ajouter une liste",
+  checklistTitle: "Titre de la liste (ex. : Avant l'envoi du rapport)",
+  checklistRequired: "Obligatoire avant la soumission pour validation",
+  required: "Obligatoire",
+  makeRequired: "Rendre obligatoire",
+  makeOptional: "Rendre facultative",
+  addItem: "Ajouter un élément",
+  deleteChecklistConfirm: "Supprimer cette liste et tous ses éléments ?",
+  requiredHint: "Une liste obligatoire doit être entièrement cochée avant que la tâche puisse être soumise pour validation.",
+  create: "Créer",
+  cancel: "Annuler",
+  mentionHint: "tapez @ pour mentionner quelqu'un",
 };
 
 const en: Record<keyof typeof fr, string> = {
@@ -71,6 +85,20 @@ const en: Record<keyof typeof fr, string> = {
   noPeople: "No one available: you do not have access to the member list.",
   people: "Team",
   stillCollaborator: "already on the task",
+  checklists: "Checklists",
+  noChecklists: "No checklists.",
+  addChecklist: "Add a checklist",
+  checklistTitle: "Checklist title (e.g. Before sending the report)",
+  checklistRequired: "Required before submitting for approval",
+  required: "Required",
+  makeRequired: "Make required",
+  makeOptional: "Make optional",
+  addItem: "Add an item",
+  deleteChecklistConfirm: "Delete this checklist and all its items?",
+  requiredHint: "A required checklist must be fully checked before the task can be submitted for approval.",
+  create: "Create",
+  cancel: "Cancel",
+  mentionHint: "type @ to mention someone",
 };
 
 export type TaKey = keyof typeof fr;

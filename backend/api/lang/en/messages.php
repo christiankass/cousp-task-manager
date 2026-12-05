@@ -4,6 +4,7 @@ return [
     'ok' => 'Operation successful',
     'created' => 'Created successfully',
     'updated' => 'Changes saved',
+    'deleted' => 'Deleted',
     'deactivated' => 'Deactivated',
     'login_success' => 'Login successful',
     'logout_success' => 'Logged out',

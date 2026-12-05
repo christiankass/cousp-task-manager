@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\RecommendationController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\TaskAttachmentController;
+use App\Http\Controllers\Api\V1\TaskChecklistController;
 use App\Http\Controllers\Api\V1\TaskCommentController;
 use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Controllers\Api\V1\TaskRecurrenceController;
@@ -77,7 +78,7 @@ Route::prefix('v1')->group(function () {
         });
 
         // Tâches : la visibilité fine est appliquée par TaskAccess dans chaque action.
-        Route::prefix('tasks')->whereUuid(['id', 'assignmentId', 'attachmentId'])->group(function () {
+        Route::prefix('tasks')->whereUuid(['id', 'assignmentId', 'attachmentId', 'checklistId', 'itemId'])->group(function () {
             Route::get('/', [TaskController::class, 'index']);
             Route::post('/', [TaskController::class, 'store'])->middleware('permission:tasks.create');
             Route::get('{id}', [TaskController::class, 'show']);
@@ -90,6 +91,14 @@ Route::prefix('v1')->group(function () {
             Route::get('{id}/history', [TaskController::class, 'history']);
             Route::get('{id}/comments', [TaskCommentController::class, 'index']);
             Route::post('{id}/comments', [TaskCommentController::class, 'store']);
+            Route::get('{id}/mentionable', [TaskCommentController::class, 'mentionable']);
+            Route::get('{id}/checklists', [TaskChecklistController::class, 'index']);
+            Route::post('{id}/checklists', [TaskChecklistController::class, 'store']);
+            Route::put('{id}/checklists/{checklistId}', [TaskChecklistController::class, 'update']);
+            Route::delete('{id}/checklists/{checklistId}', [TaskChecklistController::class, 'destroy']);
+            Route::post('{id}/checklists/{checklistId}/items', [TaskChecklistController::class, 'addItem']);
+            Route::patch('{id}/checklist-items/{itemId}', [TaskChecklistController::class, 'updateItem']);
+            Route::delete('{id}/checklist-items/{itemId}', [TaskChecklistController::class, 'destroyItem']);
             Route::get('{id}/attachments', [TaskAttachmentController::class, 'index']);
             Route::post('{id}/attachments', [TaskAttachmentController::class, 'store']);
             Route::get('{id}/attachments/{attachmentId}', [TaskAttachmentController::class, 'download']);

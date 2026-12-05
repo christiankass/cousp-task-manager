@@ -29,4 +29,6 @@ return [
     'submitted' => 'Tâche soumise pour validation',
     'approved' => 'Validation enregistrée',
     'rejected' => 'Corrections demandées',
+    'checklist_incomplete' => 'La liste de contrôle obligatoire « :title » n\'est pas entièrement cochée.',
+    'checklist_required_manager_only' => 'Seule la personne qui gère la tâche peut rendre une liste obligatoire ou en retirer des éléments.',
 ];

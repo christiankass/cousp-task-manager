@@ -2,12 +2,13 @@ import * as ImagePicker from "expo-image-picker";
 import { Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
+import { Checklists, CommentBody, MentionSuggestions, useMentions } from "@/components/checklists";
 import { Badge, Button, Chip, Loading, SelectField, StatusBadge, colors, styles, type Option } from "@/components/ui";
 import { ApiError, api, formatDate, loadPeople, type Task, type TaskStatus } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 
-type Comment = { id: string; content: string; author: { name: string }; created_at: string };
+type Comment = { id: string; content: string; author: { name: string }; mentions?: { id: string; name: string }[]; created_at: string };
 type Attachment = { id: string; file_name: string; uploaded_by: { name: string }; created_at: string };
 
 export default function TaskScreen() {
@@ -23,6 +24,7 @@ export default function TaskScreen() {
   const [error, setError] = useState<string | null>(null);
   const [people, setPeople] = useState<Option[] | null>(null);
   const [assignRole, setAssignRole] = useState<"collaborator" | "responsible">("collaborator");
+  const mentions = useMentions(id, comment);
 
   const load = useCallback(async () => {
     try {
@@ -75,8 +77,9 @@ export default function TaskScreen() {
 
   const sendComment = () =>
     run("comment", async () => {
-      await api(`tasks/${id}/comments`, { method: "POST", locale, body: JSON.stringify({ content: comment }) });
+      await api(`tasks/${id}/comments`, { method: "POST", locale, body: JSON.stringify({ content: comment, mentions: mentions.ids(comment) }) });
       setComment("");
+      mentions.reset();
     });
 
   const addPhoto = async (fromCamera: boolean) => {
@@ -208,6 +211,8 @@ export default function TaskScreen() {
           )}
         </View>
 
+        <Checklists taskId={id} canEdit={!!can?.checklist} canManage={!!can?.checklist_manage} />
+
         <Text style={styles.h2}>
           {t("attachments")} ({attachments.length})
         </Text>
@@ -234,9 +239,11 @@ export default function TaskScreen() {
             <Text style={[styles.meta, { fontWeight: "600" }]}>
               {c.author.name} · {formatDate(c.created_at, locale)}
             </Text>
-            <Text style={{ color: colors.text, marginTop: 4 }}>{c.content}</Text>
+            <CommentBody content={c.content} mentions={c.mentions} />
           </View>
         ))}
+        <MentionSuggestions people={mentions.suggestions} onPick={(p) => setComment(mentions.choose(p))} />
+        <Text style={styles.meta}>{t("mentionHint")}</Text>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <TextInput style={[styles.input, { flex: 1 }]} placeholder={t("addComment")} value={comment} onChangeText={setComment} multiline />
           <Button title={t("send")} onPress={sendComment} disabled={!comment.trim()} loading={busy === "comment"} />

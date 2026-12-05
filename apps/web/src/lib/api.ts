@@ -101,6 +101,8 @@ export type Task = {
     delegate?: boolean;
     attach?: boolean;
     create_subtask?: boolean;
+    checklist?: boolean;
+    checklist_manage?: boolean;
   };
 };
 

@@ -4,12 +4,12 @@ import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 import { OverdueBadge, PriorityLabel, StatusBadge } from "@/components/TaskBadges";
 import { AttachmentsSection, CollaboratorList, TaskManagePanel } from "@/components/TaskActions";
+import { ChecklistsSection, CommentsSection, type TaskComment } from "@/components/TaskChecklists";
 import { ApiError, api, formatDate, type Task } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useTA } from "@/lib/taskActionsI18n";
 
-type Comment = { id: string; content: string; author: { name: string }; created_at: string };
-type HistoryItem = { id: string; event: string; new_status: string | null; by: { name: string } | null; reason: string | null; changed_at: string };
+type HistoryItem = { id: string; event: string; new_status: string | null; by: { name: string } | null; reason: string | null; details?: { item?: string } | null; changed_at: string };
 type Workflow = {
   id: string;
   status: string;
@@ -30,16 +30,15 @@ export default function TaskDetailPage({ params }: { params: Promise<{ id: strin
   const { t, tx, locale } = useI18n();
   const ta = useTA();
   const [task, setTask] = useState<Task | null>(null);
-  const [comments, setComments] = useState<Comment[]>([]);
+  const [comments, setComments] = useState<TaskComment[]>([]);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
-  const [newComment, setNewComment] = useState("");
   const [note, setNote] = useState("");
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
   const load = useCallback(() => {
     api<Task>(`tasks/${id}`).then((r) => setTask(r.data));
-    api<Comment[]>(`tasks/${id}/comments`).then((r) => setComments(r.data));
+    api<TaskComment[]>(`tasks/${id}/comments`).then((r) => setComments(r.data));
     api<HistoryItem[]>(`tasks/${id}/history`).then((r) => setHistory(r.data));
     api<Workflow[]>(`tasks/${id}/approvals`).then((r) => setWorkflows(r.data));
   }, [id]);
@@ -176,38 +175,9 @@ export default function TaskDetailPage({ params }: { params: Promise<{ id: strin
 
           <AttachmentsSection taskId={id} canAttach={!!task.can?.attach} onChange={load} />
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
-            <h2 className="mb-3 font-semibold">{t("comments")}</h2>
-            <ul className="space-y-3">
-              {comments.map((c) => (
-                <li key={c.id} className="rounded-lg bg-slate-50 p-3 text-sm">
-                  <div className="mb-1 text-xs text-slate-500">
-                    <strong className="text-slate-700">{c.author.name}</strong> · {formatDate(c.created_at, locale)}
-                  </div>
-                  <p className="whitespace-pre-wrap">{c.content}</p>
-                </li>
-              ))}
-            </ul>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!newComment.trim()) return;
-                api(`tasks/${id}/comments`, { method: "POST", body: JSON.stringify({ content: newComment }) }).then(() => {
-                  setNewComment("");
-                  load();
-                });
-              }}
-              className="mt-3 flex gap-2"
-            >
-              <input
-                value={newComment}
-                onChange={(e) => setNewComment(e.target.value)}
-                placeholder={t("addComment")}
-                className="flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm"
-              />
-              <button className="btn">{t("send")}</button>
-            </form>
-          </section>
+          <ChecklistsSection taskId={id} canEdit={!!task.can?.checklist} canManage={!!task.can?.checklist_manage} onChange={load} />
+
+          <CommentsSection taskId={id} comments={comments} onPosted={load} />
         </div>
 
         <aside className="space-y-5">
@@ -271,6 +241,7 @@ export default function TaskDetailPage({ params }: { params: Promise<{ id: strin
                     {h.by?.name ?? "—"} · {formatDate(h.changed_at, locale)}
                   </div>
                   {h.reason && <div className="text-xs text-slate-600">« {h.reason} »</div>}
+                  {h.details?.item && <div className="text-xs text-slate-600">{h.details.item}</div>}
                 </li>
               ))}
             </ol>
