@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n";
 import { useL } from "@/lib/lot4";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { useAuthText } from "@/lib/authI18n";
 
 export default function LoginPage() {
   const { t, locale } = useI18n();
   const { l } = useL();
+  const { a } = useAuthText();
   const router = useRouter();
   const [form, setForm] = useState({ email: "", password: "", institution_code: "" });
   const [challenge, setChallenge] = useState<string | null>(null);
@@ -115,6 +118,9 @@ export default function LoginPage() {
             <button disabled={busy} className="w-full rounded-md bg-[var(--brand)] py-2 font-medium text-white disabled:opacity-60">
               {busy ? t("signingIn") : t("signIn")}
             </button>
+            <Link href="/mot-de-passe-oublie" className="block text-center text-sm text-[var(--brand)] hover:underline">
+              {a("forgotLink")}
+            </Link>
           </form>
         )}
       </div>

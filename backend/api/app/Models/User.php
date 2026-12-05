@@ -31,6 +31,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'invited_at' => 'datetime',
             'password' => 'hashed',
             'is_platform_admin' => 'boolean',
             'two_factor_secret' => 'encrypted',
@@ -70,6 +71,12 @@ class User extends Authenticatable
     {
         return $this->is_platform_admin
             || array_intersect(config('cousp.mfa_privileged_permissions', []), $this->permissionCodes()) !== [];
+    }
+
+    /** Compte créé par un administrateur dont le titulaire n'a pas encore choisi son mot de passe. */
+    public function hasPendingInvitation(): bool
+    {
+        return $this->invited_at !== null;
     }
 
     public function isActive(): bool

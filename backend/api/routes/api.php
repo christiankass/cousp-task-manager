@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\MeetingController;
 use App\Http\Controllers\Api\V1\MissionController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OrganizationUnitController;
+use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\RecommendationController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SettingsController;
@@ -27,6 +28,9 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:20,1');
     Route::post('auth/mfa/verify', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:20,1');
+    Route::post('auth/forgot-password', [PasswordController::class, 'forgot'])->middleware('throttle:5,1');
+    Route::post('auth/reset-password', [PasswordController::class, 'reset'])->middleware('throttle:10,1');
+    Route::post('auth/accept-invitation', [PasswordController::class, 'acceptInvitation'])->middleware('throttle:10,1');
 
     // Routes authentifiées, sans institution active : gestion de plateforme.
     Route::middleware(['auth:sanctum', 'platform.admin'])->prefix('platform')->group(function () {
@@ -64,6 +68,7 @@ Route::prefix('v1')->group(function () {
             Route::post('users', [UserController::class, 'store']);
             Route::put('users/{id}', [UserController::class, 'update'])->whereUuid('id');
             Route::patch('users/{id}/status', [UserController::class, 'updateStatus'])->whereUuid('id');
+            Route::post('users/{id}/invitation', [UserController::class, 'resendInvitation'])->whereUuid('id');
         });
 
         Route::middleware('permission:roles.assign')->group(function () {

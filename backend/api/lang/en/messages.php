@@ -23,4 +23,7 @@ return [
     'unit_cycle' => 'A unit cannot be attached to one of its own sub-units',
     'member_added' => 'Member added to the unit',
     'role_assigned' => 'Role assigned',
+    'user_invited' => 'Account created. An invitation email has been sent.',
+    'invitation_resent' => 'Invitation sent again',
+    'invitation_not_pending' => 'This person has already activated their account. They can use "forgot password" if needed.',
 ];

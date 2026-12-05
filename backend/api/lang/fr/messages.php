@@ -23,4 +23,7 @@ return [
     'unit_cycle' => 'Une structure ne peut pas être rattachée à l\'une de ses sous-structures',
     'member_added' => 'Membre ajouté à la structure',
     'role_assigned' => 'Rôle attribué',
+    'user_invited' => 'Compte créé. Un e-mail d\'invitation a été envoyé.',
+    'invitation_resent' => 'Invitation renvoyée',
+    'invitation_not_pending' => 'Cette personne a déjà activé son compte. Elle peut utiliser « mot de passe oublié » si besoin.',
 ];
