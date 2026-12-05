@@ -113,6 +113,8 @@ export type Mission = {
   members_count: number | null;
   report_submitted_at: string | null;
   report?: string | null;
+  /** Position facultative relevée sur le téléphone au moment de l'envoi du rapport. */
+  report_location?: { latitude: number | string; longitude: number | string; accuracy: number | null; captured_at: string | null } | null;
   members?: { id: string; user: Person; assignment: string | null; participation_status: string }[];
 };
 
@@ -195,6 +197,9 @@ const fr = {
   report: "Rapport de mission",
   submitReport: "Déposer le rapport",
   reportHint: "Le rapport part en validation, comme le livrable d'une tâche.",
+  reportLocation: "Position au moment du rapport",
+  reportLocationAccuracy: "précision d'environ",
+  reportLocationMap: "Voir sur la carte",
   mis_planned: "Prévue", mis_in_progress: "En cours", mis_report_submitted: "Rapport en validation", mis_completed: "Terminée",
   onlyMyMissions: "Uniquement mes missions",
   supportTask: "Tâche de suivi",
@@ -270,6 +275,9 @@ const en: typeof fr = {
   report: "Mission report",
   submitReport: "Submit the report",
   reportHint: "The report goes for approval, like a task deliverable.",
+  reportLocation: "Location when the report was sent",
+  reportLocationAccuracy: "accuracy about",
+  reportLocationMap: "View on map",
   mis_planned: "Planned", mis_in_progress: "In progress", mis_report_submitted: "Report under review", mis_completed: "Completed",
   onlyMyMissions: "Only my missions",
   supportTask: "Tracking task",

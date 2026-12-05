@@ -69,6 +69,7 @@ export default function MissionPage({ params }: { params: Promise<{ id: string }
               <>
                 <p className="whitespace-pre-line text-sm text-slate-700">{mission.report}</p>
                 <p className="mt-2 text-xs text-slate-500">{formatDate(mission.report_submitted_at, locale)}</p>
+                {mission.report_location && <ReportLocation location={mission.report_location} />}
               </>
             ) : (
               !mission.can.report && <p className="text-sm text-slate-500">—</p>
@@ -124,6 +125,28 @@ export default function MissionPage({ params }: { params: Promise<{ id: string }
           </Card>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Position jointe au rapport depuis l'application mobile : coordonnées, précision et lien vers la carte. */
+function ReportLocation({ location }: { location: NonNullable<MissionDetail["report_location"]> }) {
+  const { locale } = useI18n();
+  const { c } = useC();
+  const lat = Number(location.latitude);
+  const lon = Number(location.longitude);
+  const map = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}`;
+  return (
+    <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">
+      <div className="font-medium text-slate-700">📍 {c("reportLocation")}</div>
+      <div className="mt-1 text-slate-600">
+        {lat.toFixed(5)}, {lon.toFixed(5)}
+        {location.accuracy != null && ` · ${c("reportLocationAccuracy")} ${location.accuracy} m`}
+        {location.captured_at && ` · ${formatDate(location.captured_at, locale)}`}
+      </div>
+      <a href={map} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-[var(--brand)] hover:underline">
+        {c("reportLocationMap")} ↗
+      </a>
     </div>
   );
 }
