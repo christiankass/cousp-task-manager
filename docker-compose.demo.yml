@@ -36,6 +36,10 @@ x-api-env: &api-env
   MAIL_NOTIFICATIONS: "true"
   PUSH_NOTIFICATIONS: "false"
   MFA_ENFORCE_PRIVILEGED: "false"
+  ANTIVIRUS_ENABLED: "true"
+  ANTIVIRUS_HOST: clamav
+  ANTIVIRUS_PORT: "3310"
+  ANTIVIRUS_REQUIRED: "true"
 
 x-api: &api
   build:
@@ -72,6 +76,19 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+
+  # Antivirus : analyse chaque fichier déposé. Il lui faut environ 1 Go de mémoire
+  # et une à deux minutes pour charger sa liste de virus au démarrage.
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    volumes:
+      - demo-clamav:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 15s
+      retries: 20
+      start_period: 120s
 
   # Boîte aux lettres de test : les e-mails envoyés par l'application s'affichent sur http://localhost:8025
   mailpit:
@@ -127,4 +144,5 @@ services:
 
 volumes:
   demo-pgdata:
+  demo-clamav:
   demo-storage:

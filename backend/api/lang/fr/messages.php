@@ -26,4 +26,6 @@ return [
     'user_invited' => 'Compte créé. Un e-mail d\'invitation a été envoyé.',
     'invitation_resent' => 'Invitation renvoyée',
     'invitation_not_pending' => 'Cette personne a déjà activé son compte. Elle peut utiliser « mot de passe oublié » si besoin.',
+    'file_infected' => 'Ce fichier contient un virus (:virus) et a été refusé. Il n\'a pas été enregistré. Supprimez-le de votre appareil et demandez une copie saine à son expéditeur.',
+    'antivirus_unavailable' => 'L\'analyse antivirus est momentanément indisponible, le fichier n\'a pas été enregistré. Réessayez dans quelques minutes.',
 ];

@@ -82,6 +82,8 @@ jobs:
           curl -fsS http://localhost:8080/api/proxy/tasks -b cookies.txt | grep -q '"success":true'
           curl -fsS "http://localhost:8080/api/download/reports/tasks?format=pdf" -b cookies.txt -o rapport.pdf
           head -c 4 rapport.pdf | grep -q '%PDF'
+      - name: Antivirus (ClamAV joignable et détecte le fichier de test EICAR)
+        run: docker compose -f docker-compose.demo.yml exec -T api php artisan antivirus:status
       - name: Journaux en cas d'échec
         if: failure()
         run: docker compose -f docker-compose.demo.yml logs --tail=200

@@ -73,6 +73,8 @@ return [
         'task.approved' => 'Task approved',
         'task.rejected' => 'Task rejected or sent back',
         'task.attachment_downloaded' => 'Document downloaded',
+        'task.attachment_virus_detected' => 'Virus detected in a document (rejected or removed)',
+        'task.attachment_scan_unavailable' => 'Antivirus unavailable during a document upload',
         'task_recurrence.created' => 'Recurring task created',
         'task_recurrence.updated' => 'Recurring task updated',
         'task_recurrence.stopped' => 'Recurring task stopped',
