@@ -14,7 +14,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Notifications du §4.7 : enregistrées dans l'application et envoyées par e-mail
- * (en file d'attente), dans la langue de chaque destinataire.
+ * (en file d'attente), dans la langue de chaque destinataire, selon les choix de chacun
+ * (voir NotificationPreferences).
  */
 class Notifier
 {
@@ -23,7 +24,7 @@ class Notifier
         'task_rejected', 'task_validated', 'task_commented', 'task_mentioned', 'task_critical',
     ];
 
-    public function __construct(private TenantContext $context) {}
+    public function __construct(private TenantContext $context, private NotificationPreferences $preferences) {}
 
     /**
      * @param  iterable<User|string>  $recipients  utilisateurs ou identifiants
@@ -41,27 +42,34 @@ class Notifier
                 'due' => $task->due_at?->timezone($this->context->institution()?->timezone ?? 'UTC')->format('d/m/Y H:i') ?? '-',
             ];
 
-            $notification = AppNotification::query()->create([
-                'user_id' => $user->id,
-                'notification_type' => $type,
-                'title' => __("notifications.{$type}.title", $replace, $locale),
-                'message' => __("notifications.{$type}.message", $replace, $locale),
-                'related_entity_type' => 'task',
-                'related_entity_id' => $task->id,
-                'data' => ['reference' => $task->reference],
-            ]);
+            $title = __("notifications.{$type}.title", $replace, $locale);
+            $message = __("notifications.{$type}.message", $replace, $locale);
 
-            if (config('cousp.push_notifications')) {
+            // Chaque personne choisit ce qu'elle reçoit, et par quel canal.
+            $notification = null;
+            if ($this->preferences->wants($user, $type, 'in_app')) {
+                $notification = AppNotification::query()->create([
+                    'user_id' => $user->id,
+                    'notification_type' => $type,
+                    'title' => $title,
+                    'message' => $message,
+                    'related_entity_type' => 'task',
+                    'related_entity_id' => $task->id,
+                    'data' => ['reference' => $task->reference],
+                ]);
+            }
+
+            if (config('cousp.push_notifications') && $this->preferences->wants($user, $type, 'push')) {
                 $tokens = DeviceToken::query()->where('user_id', $user->id)->pluck('token')->all();
                 if ($tokens !== []) {
-                    SendPushNotification::dispatch($this->context->id(), $tokens, $notification->title, $notification->message, [
-                        'type' => $type, 'task_id' => $task->id, 'notification_id' => $notification->id,
+                    SendPushNotification::dispatch($this->context->id(), $tokens, $title, $message, [
+                        'type' => $type, 'task_id' => $task->id, 'notification_id' => $notification?->id,
                     ]);
                 }
             }
 
-            if (app(InstitutionSettings::class)->get('mail_notifications')) {
-                $user->notify((new TaskEmail($notification->title, $notification->message, $task->id))->locale($locale));
+            if (app(InstitutionSettings::class)->get('mail_notifications') && $this->preferences->wants($user, $type, 'email')) {
+                $user->notify((new TaskEmail($title, $message, $task->id))->locale($locale));
             }
         }
     }

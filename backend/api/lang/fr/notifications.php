@@ -14,4 +14,19 @@ return [
     'task_commented' => ['title' => 'Nouveau commentaire : :reference', 'message' => ':actor a commenté « :title ».'],
     'task_mentioned' => ['title' => 'Vous êtes mentionné : :reference', 'message' => ':actor vous a mentionné dans un commentaire sur « :title ».'],
     'task_critical' => ['title' => 'Tâche critique : :reference', 'message' => ':actor a créé la tâche critique « :title ». Échéance : :due.'],
+    'preferences' => [
+        'channels' => ['in_app' => 'Dans l\'application', 'email' => 'Par e-mail', 'push' => 'Sur le téléphone'],
+        'types' => [
+            'task_assigned' => ['label' => 'Nouvelle tâche confiée', 'description' => 'Quand on vous confie une tâche ou qu\'on vous ajoute comme collaborateur.'],
+            'task_updated' => ['label' => 'Tâche modifiée', 'description' => 'Quand une tâche qui vous concerne change (échéance, description, transfert…).'],
+            'task_due_soon' => ['label' => 'Échéance proche', 'description' => 'Rappel avant la date limite d\'une de vos tâches.'],
+            'task_overdue' => ['label' => 'Tâche en retard', 'description' => 'Quand une tâche a dépassé sa date limite.'],
+            'task_submitted' => ['label' => 'Tâche à valider', 'description' => 'Quand une tâche vous est soumise pour validation.'],
+            'task_rejected' => ['label' => 'Corrections demandées', 'description' => 'Quand votre responsable vous demande de reprendre une tâche.'],
+            'task_validated' => ['label' => 'Tâche validée', 'description' => 'Quand une de vos tâches est validée.'],
+            'task_commented' => ['label' => 'Nouveau commentaire', 'description' => 'Quand quelqu\'un commente une tâche qui vous concerne.'],
+            'task_mentioned' => ['label' => 'Mention dans un commentaire', 'description' => 'Quelqu\'un vous a mentionné avec @ dans un commentaire sur une tâche.'],
+            'task_critical' => ['label' => 'Tâche critique', 'description' => 'Tâche urgente : elle reste toujours affichée dans l\'application.'],
+        ],
+    ],
 ];

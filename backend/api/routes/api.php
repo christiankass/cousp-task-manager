@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\InstitutionController;
 use App\Http\Controllers\Api\V1\MeetingController;
 use App\Http\Controllers\Api\V1\MissionController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\NotificationPreferenceController;
 use App\Http\Controllers\Api\V1\OrganizationUnitController;
 use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\RecommendationController;
@@ -155,6 +156,8 @@ Route::prefix('v1')->group(function () {
         Route::get('notifications/unread-count', [NotificationController::class, 'unreadCount']);
         Route::post('notifications/read-all', [NotificationController::class, 'markAllRead']);
         Route::patch('notifications/{id}/read', [NotificationController::class, 'markRead'])->whereUuid('id');
+        Route::get('notification-preferences', [NotificationPreferenceController::class, 'show']);
+        Route::put('notification-preferences', [NotificationPreferenceController::class, 'update']);
 
         Route::post('devices', [DeviceController::class, 'store']);
         Route::delete('devices', [DeviceController::class, 'destroy']);
