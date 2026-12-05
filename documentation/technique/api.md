@@ -59,6 +59,7 @@ Erreur :
 | `FILE_INFECTED` | 422 | Fichier refusé par l'antivirus |
 | `ANTIVIRUS_UNAVAILABLE` | 503 | Antivirus injoignable alors qu'il est obligatoire |
 | `TOO_MANY_REQUESTS` | 429 | Limite d'appels atteinte |
+| `HTTP_ERROR` | variable (ex. 409) | Action impossible dans l'état actuel (ex. liste de contrôle obligatoire incomplète) |
 | `SERVER_ERROR` | 500 | Erreur interne (détail dans les journaux du serveur) |
 
 Dates : ISO 8601 en UTC. Identifiants : UUID. Listes paginées : `page`, `per_page` (20 par défaut).
@@ -81,6 +82,7 @@ Dates : ISO 8601 en UTC. Identifiants : UUID. Listes paginées : `page`, `per_pa
 | GET | `/auth/me` | connecté | Utilisateur, institution, `permissions`, état de la double authentification |
 | GET | `/auth/institutions` | connecté | Institutions dont la personne est membre |
 | PUT | `/auth/preferences` | connecté | `preferred_language` |
+| GET, PUT | `/notification-preferences` | connecté | Choix par type de notification et par canal : `preferences.<type>.<canal>` = vrai/faux, canaux `in_app`, `email`, `push`. Les tâches critiques restent toujours visibles dans l'application. |
 | POST | `/auth/change-password` | connecté | `current_password`, `password` |
 | GET | `/auth/mfa` | connecté | État de la double authentification |
 | POST | `/auth/mfa/setup`, `/auth/mfa/confirm`, `/auth/mfa/disable` | connecté | Secret + QR code, confirmation par code, désactivation |
@@ -120,10 +122,15 @@ Dates : ISO 8601 en UTC. Identifiants : UUID. Listes paginées : `page`, `per_pa
 | POST | `/tasks/{id}/assignments` | gestionnaire, ou le responsable lui-même (délégation) | `user_id`, `role` |
 | DELETE | `/tasks/{id}/assignments/{assignmentId}` | gestionnaire | |
 | GET | `/tasks/{id}/history` | visibilité | Journal des changements (statut, report, transfert, affectations…) |
-| GET, POST | `/tasks/{id}/comments` | visibilité | `content` |
+| GET, POST | `/tasks/{id}/comments` | visibilité | `content`, `mentions[]` (jusqu'à 20 identifiants) : les personnes mentionnées reçoivent une notification `task_mentioned` |
+| GET | `/tasks/{id}/mentionable` | visibilité | Personnes que l'on peut mentionner : membres actifs de l'institution qui voient la tâche |
+| GET, POST | `/tasks/{id}/checklists` | gestionnaire, responsable ou collaborateur | Listes de contrôle : `title`, `items[]`, `is_required` (seul un gestionnaire peut rendre une liste obligatoire) |
+| PUT, DELETE | `/tasks/{id}/checklists/{checklistId}` | idem | Seul un gestionnaire peut changer le caractère obligatoire, ou supprimer une liste obligatoire (ou un de ses éléments) |
+| POST | `/tasks/{id}/checklists/{checklistId}/items` | idem | `title` |
+| PATCH, DELETE | `/tasks/{id}/checklist-items/{itemId}` | idem | `title`, `is_completed` |
 | GET, POST | `/tasks/{id}/attachments` | visibilité | Envoi `multipart/form-data`, champ `file`. Analyse antivirus avant enregistrement. |
 | GET | `/tasks/{id}/attachments/{attachmentId}` | visibilité | Téléchargement (journalisé). Un fichier infecté n'est jamais enregistré. |
-| POST | `/tasks/{id}/submit` | responsable principal | Soumission à validation, `comment?` |
+| POST | `/tasks/{id}/submit` | responsable principal | Soumission à validation, `comment?`. Refusée (409) tant qu'une liste de contrôle obligatoire n'est pas entièrement cochée. |
 | GET | `/tasks/{id}/approvals` | visibilité | Circuit et étapes |
 | POST | `/tasks/{id}/approve` | valideur de l'étape en cours | `comments?` |
 | POST | `/tasks/{id}/reject`, `/tasks/{id}/request-correction` | valideur de l'étape en cours | `comments` obligatoire ; la tâche repasse en exécution |

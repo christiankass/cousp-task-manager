@@ -54,7 +54,7 @@ Tables protégées (migrations `*_enable_row_level_security*.php` et migrations 
 `task_attachments`, `approval_templates`, `approval_workflows`, `approval_steps`, `notifications`,
 `device_tokens`, `reference_counters`, `health_events`, `health_event_situation_reports`, `meetings`,
 `meeting_participants`, `recommendations`, `operational_missions`, `mission_members`,
-`task_recurrences`, `institution_settings`.
+`task_recurrences`, `institution_settings`, `task_checklists`, `task_checklist_items`.
 
 `audit_logs` et `login_histories` (dont `institution_id` peut être vide, ex. échec de connexion
 avant identification de l'institution) sont filtrés par l'application.
@@ -107,7 +107,9 @@ Une personne voit une tâche si au moins une condition est vraie :
 - la tâche appartient à une structure où elle a `tasks.view_unit` ou `tasks.validate`.
 
 Modifier, réaffecter, reporter, transférer : créateur ou `tasks.assign` sur la structure.
-Exécuter (statut, avancement) : responsable ou collaborateur. Le responsable peut déléguer
+Exécuter (statut, avancement, cocher les listes de contrôle) : responsable ou collaborateur.
+Seul un gestionnaire peut rendre une liste de contrôle obligatoire (ou ne plus l'être), ou supprimer une liste obligatoire ou un de ses éléments.
+On ne peut mentionner (« @ ») que des personnes qui voient déjà la tâche. Le responsable peut déléguer
 (ajouter des collaborateurs) sans autre permission.
 
 ## 3. Validation hiérarchique
@@ -119,6 +121,7 @@ Exécuter (statut, avancement) : responsable ou collaborateur. Le responsable pe
 - circuit choisi : celui de la tâche, sinon le modèle le plus spécifique (type et structure), sinon par
   défaut le responsable de la structure (en remontant l'arborescence), à défaut le créateur ;
 - **le responsable d'une tâche ne peut jamais valider son propre travail** (on remonte au responsable suivant) ;
+- une tâche ne peut pas être soumise tant qu'une liste de contrôle obligatoire n'est pas entièrement cochée ;
 - un rejet ou une demande de correction exige un motif, historisé, et renvoie la tâche à l'exécution.
 
 ## 4. Authentification

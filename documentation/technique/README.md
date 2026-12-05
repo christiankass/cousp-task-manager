@@ -16,4 +16,4 @@ serveur est décrite dans [`../deploiement/guide-deploiement.md`](../deploiement
 Référence fonctionnelle : [`../cahier-des-charges/cahier-des-charges-v2.txt`](../cahier-des-charges/cahier-des-charges-v2.txt)
 (les « § » cités dans le code renvoient à ce document).
 
-État décrit : branche `main` au 5 décembre 2026 (lots 0 à 4 et PR #6 à #12).
+État décrit : branche `main` au 5 décembre 2026 (lots 0 à 4 et PR #6 à #16).

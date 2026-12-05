@@ -15,6 +15,7 @@ institutions ─┬─ institution_user_memberships ── users
               │     └─ user_roles (user, rôle, structure facultative)
               ├─ tasks ─┬─ task_assignments (responsable / collaborateurs)
               │         ├─ task_status_history, task_comments, task_attachments
+              │         ├─ task_checklists ── task_checklist_items
               │         ├─ approval_workflows ── approval_steps
               │         ├─ parent_task_id → tasks (sous-tâches)
               │         └─ liens facultatifs : health_event, recommendation, recurrence
@@ -34,7 +35,7 @@ institutions ─┬─ institution_user_memberships ── users
 | Table | Rôle | Colonnes notables |
 |---|---|---|
 | `institutions` | Une institution (COUSP, INSP…) | `code` (unique, sert aux références et à la connexion), `timezone`, `default_language`, `status` |
-| `users` | Compte de personne, commun à toutes ses institutions | `email` (unique), `password`, `preferred_language`, `is_platform_admin`, `status`, `two_factor_secret` et `two_factor_recovery_codes` (chiffrés), `two_factor_confirmed_at`, `invited_at` |
+| `users` | Compte de personne, commun à toutes ses institutions | `email` (unique), `password`, `preferred_language`, `is_platform_admin`, `status`, `two_factor_secret` et `two_factor_recovery_codes` (chiffrés), `two_factor_confirmed_at`, `invited_at`, `notification_preferences` (JSON : type → canal → oui/non) |
 | `institution_user_memberships` | Appartenance d'un compte à une institution | `status` = `active` / `suspended` |
 | `organization_units` | Structures (direction, division, service…) | `parent_id`, `unit_type` (`direction`, `division`, `department`, `service`, `cell`, `team`), `manager_id`, `is_active` |
 | `user_unit_memberships` | Rattachement d'une personne à une structure | `membership_type`, `is_primary`, `started_at`, `ended_at` |
@@ -57,7 +58,9 @@ institutions ─┬─ institution_user_memberships ── users
 | `tasks` | Tâche | `reference` (`<CODE>-<année>-<n° sur 6 chiffres>`, ex. `COUSP-2026-000042`), `organization_unit_id`, `parent_task_id`, `task_type`, `priority`, `status`, `approval_status`, `progress` (0–100), `start_at`, `due_at`, `submitted_at`, `completed_at`, `validated_at`, `health_event_id`, `recommendation_id`, `recurrence_id` + `occurrence_on`, `deleted_at` (archivage) |
 | `task_assignments` | Personnes affectées | `assignment_role` = `responsible` (un seul) ou `collaborator` |
 | `task_status_history` | Historique de la tâche | `event` (changement de statut, `due_date_changed`, `transferred`, affectation…), `previous_status`, `new_status`, `reason`, `details` (JSON) |
-| `task_comments` | Commentaires | |
+| `task_comments` | Commentaires | `mentions` (JSON : identifiants des personnes mentionnées) |
+| `task_checklists` | Listes de contrôle d'une tâche | `title`, `is_required` (bloque la soumission tant qu'elle n'est pas complète), `position` |
+| `task_checklist_items` | Éléments d'une liste | `title`, `is_completed`, `completed_by`, `completed_at`, `position` |
 | `task_attachments` | Pièces jointes | `file_name`, `mime_type`, `file_size`, `storage_path`, `checksum` (SHA-256), `scan_status` (`clean`, `pending`, `skipped`), `scanned_at` |
 | `task_recurrences` | Modèle de tâche récurrente | `frequency` (`daily`, `weekly`, `monthly`), `interval`, `weekdays`, `day_of_month`, `due_time`, `lead_days`, `starts_on`, `ends_on`, `next_occurrence_on`, `responsible_id`, `collaborator_ids` |
 | `task_reference_counters`, `reference_counters` | Compteurs annuels des références, par institution | |
