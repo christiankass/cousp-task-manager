@@ -38,6 +38,10 @@ Compléments intégrés depuis :
 | #10 | Web : actions de la fiche tâche (documents, modifier, reporter l'échéance, collaborateurs, déléguer, transférer, sous-tâches) | ✅ |
 | #11 | Web : position jointe au rapport de mission | ✅ |
 | #12 | Analyse antivirus (ClamAV) des documents déposés | ✅ |
+| #13 | Mise à jour de cette page et documentation technique du serveur | ✅ |
+| #14 | Calendrier : vues jour, semaine, mois, trimestre et année | ✅ |
+| #15 | Listes de contrôle dans les tâches (obligatoires avant soumission) et mentions « @ » dans les commentaires | ✅ |
+| #16 | Préférences de notifications : chacun choisit quoi recevoir et par quel canal (application, e-mail, téléphone) | ✅ |
 
 Hors première version : mode hors ligne, SMS/WhatsApp, cartographie, intelligence artificielle.
 

@@ -94,6 +94,11 @@ explicitement d'une institution à l'autre avec `TenantContext::runAs()` ou
 `App\Services\Notifier` crée une notification dans l'application (table `notifications`),
 puis, selon la configuration, envoie un e-mail (`MAIL_NOTIFICATIONS`) et une notification push
 aux téléphones enregistrés (`device_tokens`, service Expo, `PUSH_NOTIFICATIONS`).
+Chaque personne choisit, par type de notification, les canaux qu'elle reçoit
+(`App\Services\NotificationPreferences`, colonne `users.notification_preferences`) ; une tâche
+critique reste toujours visible dans l'application. Types : `task_assigned`, `task_updated`,
+`task_due_soon`, `task_overdue`, `task_submitted`, `task_rejected`, `task_validated`,
+`task_commented`, `task_mentioned`, `task_critical`.
 Les e-mails contiennent des liens construits à partir de `WEB_URL`.
 
 ## Intégration continue
