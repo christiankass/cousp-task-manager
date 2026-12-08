@@ -45,7 +45,7 @@ export default function HealthEventsPage() {
         {events === null && <p className="text-slate-500">{t("loading")}</p>}
         {events?.length === 0 && <p className="text-slate-500">{t("noData")}</p>}
         {events?.map((ev) => (
-          <Link key={ev.id} href={`/urgences/${ev.id}`} className="rounded-xl border border-slate-200 bg-white p-4 hover:border-[var(--brand)]">
+          <Link key={ev.id} href={`/urgences/${ev.id}`} className="rounded-xl border border-slate-200 bg-white p-4 hover:bg-slate-50">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-xs text-slate-500">{ev.reference}</span>
               <Pill tone={eventTone(ev.status)}>{cx(`es2_${ev.status}`)}</Pill>

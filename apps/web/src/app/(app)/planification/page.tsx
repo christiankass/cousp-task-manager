@@ -8,14 +8,6 @@ import { useI18n } from "@/lib/i18n";
 import { useL, type LKey } from "@/lib/lot4";
 
 const COLUMNS: TaskStatus[] = ["todo", "in_progress", "on_hold", "submitted", "rejected", "validated"];
-const DOT: Record<TaskStatus, string> = {
-  todo: "border-l-slate-400",
-  in_progress: "border-l-blue-500",
-  on_hold: "border-l-amber-500",
-  submitted: "border-l-violet-500",
-  validated: "border-l-emerald-500",
-  rejected: "border-l-orange-500",
-};
 const pad = (n: number) => String(n).padStart(2, "0");
 const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
@@ -206,7 +198,7 @@ export default function PlanningPage() {
               </button>
             </div>
           </div>
-          {truncated && <p className="border-b border-amber-200 bg-amber-50 p-2 text-sm text-amber-800">{l("calendarTruncated")}</p>}
+          {truncated && <p className="border-b border-slate-200 bg-amber-50 p-2 text-sm text-amber-800">{l("calendarTruncated")}</p>}
           {scale === "day" && <DayView tasks={tasks} fmtLocale={fmtLocale} />}
           {scale === "week" && <WeekView start={start} tasks={tasks} fmtLocale={fmtLocale} onDay={openDay} />}
           {scale === "month" && <MonthView month={start} tasks={tasks} fmtLocale={fmtLocale} onDay={openDay} />}
@@ -289,7 +281,7 @@ function TaskChip({ task, time, fmtLocale }: { task: Task; time?: boolean; fmtLo
     <Link
       href={`/taches/${task.id}`}
       title={task.title}
-      className={`block truncate rounded border-l-4 px-1.5 py-0.5 text-xs hover:bg-slate-100 ${DOT[task.status]} ${chipColor(task)}`}
+      className={`block truncate rounded px-1.5 py-0.5 text-xs hover:bg-slate-100 ${chipColor(task)}`}
     >
       {time && task.due_at && (
         <span className="mr-1 tabular-nums opacity-70">{new Date(task.due_at).toLocaleTimeString(fmtLocale, { hour: "2-digit", minute: "2-digit" })}</span>
@@ -304,7 +296,7 @@ function TaskCard({ task, fmtLocale, showDate, showStatus }: { task: Task; fmtLo
   return (
     <Link
       href={`/taches/${task.id}`}
-      className={`block rounded-lg border border-l-4 border-slate-200 bg-white p-2 text-sm shadow-sm hover:border-[var(--brand)] ${DOT[task.status]}`}
+      className={"block rounded-lg border border-slate-200 bg-white p-2 text-sm shadow-sm hover:bg-slate-50"}
     >
       <div className="font-medium leading-snug">{task.title}</div>
       <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">

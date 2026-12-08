@@ -48,7 +48,7 @@ export default function NotificationsScreen() {
       ListHeaderComponent={items.some((n) => !n.read_at) ? <Button title={t("markAllRead")} variant="secondary" onPress={markAll} /> : undefined}
       ListEmptyComponent={<Empty text="—" />}
       renderItem={({ item: n }) => (
-        <Pressable onPress={() => open(n)} style={[styles.card, !n.read_at && { borderLeftWidth: 4, borderLeftColor: colors.primary }]}>
+        <Pressable onPress={() => open(n)} style={styles.card}>
           <View style={styles.row}>
             <Text style={[styles.title, { marginTop: 0, flex: 1 }, !n.read_at && { fontWeight: "800" }]}>{n.title}</Text>
           </View>

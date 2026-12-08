@@ -93,7 +93,7 @@ export default function TaskDetailPage({ params }: { params: Promise<{ id: strin
 
       {/* Actions disponibles pour la personne connectée, calculées par le serveur. */}
       {task.can && (task.can.execute || task.can.submit || task.can.decide) && (
-        <div className="space-y-3 rounded-xl border border-blue-200 bg-blue-50 p-4">
+        <div className="space-y-3 rounded-xl border border-slate-200 bg-blue-50 p-4">
           <div className="flex flex-wrap gap-2">
             {task.can.execute && (task.status === "todo" || task.status === "rejected") && (
               <button onClick={() => act("status", "PATCH", { status: "in_progress" })} className="btn">

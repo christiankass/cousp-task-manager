@@ -80,7 +80,7 @@ export default function SecurityPage() {
           )}
 
           {codes && (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3">
+            <div className="rounded-lg border border-slate-200 bg-emerald-50 p-3">
               <h3 className="font-semibold text-emerald-900">{l("mfaCodesTitle")}</h3>
               <p className="mt-1 text-emerald-900">{l("mfaCodesHint")}</p>
               <ul className="my-3 grid grid-cols-2 gap-1 font-mono text-base">
@@ -147,7 +147,7 @@ export default function SecurityPage() {
           )}
 
           {disabling && (
-            <form onSubmit={disable} className="space-y-3 rounded-lg border border-red-200 p-3">
+            <form onSubmit={disable} className="space-y-3 rounded-lg border border-slate-200 p-3">
               <p>{l("mfaDisableHint")}</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label={l("password")}>
