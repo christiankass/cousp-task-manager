@@ -61,7 +61,7 @@ export default function DashboardPage() {
       )}
 
       {toValidate.length > 0 && (
-        <section className="rounded-xl border border-violet-200 bg-violet-50 p-5">
+        <section className="rounded-xl border border-slate-200 bg-violet-50 p-5">
           <h2 className="mb-3 font-semibold text-violet-900">
             {t("toValidate")} ({toValidate.length})
           </h2>
